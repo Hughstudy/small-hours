@@ -14,7 +14,8 @@ const TownWalk = (() => {
     a: 'left',
     d: 'right',
   };
-  const stepMs = 130;
+  const walkMs = 130;
+  const hurryMs = 70;
 
   function mount({
     canvas,
@@ -24,6 +25,7 @@ const TownWalk = (() => {
     visit,
     say,
     lookAround,
+    placeName,
   }) {
     const layout = WorldGrid.layout(run.region);
     const saved = run.walk;
@@ -44,6 +46,8 @@ const TownWalk = (() => {
     let destination = null;
     let held = null;
     let repeatAt = 0;
+    let stepMs = walkMs;
+    let view = WorldArt.camera(layout, position);
     const pad = canvas.closest('.world-panel').querySelector('.pad');
     let frame = 0;
     let lastDraw = -Infinity;
@@ -54,8 +58,7 @@ const TownWalk = (() => {
     function describe() {
       const nearby = WorldGrid.nearby(layout, position);
       let label = 'Look around';
-      if (nearby?.type === 'place')
-        label = 'Visit ' + TOWNS[run.region].places[nearby.index];
+      if (nearby?.type === 'place') label = 'Visit ' + placeName(nearby.index);
       if (nearby?.type === 'npc')
         label = 'Talk to ' + layout.npcs[nearby.index].name;
       if (label !== lastPrompt) {
@@ -67,6 +70,7 @@ const TownWalk = (() => {
       route = [];
       destination = null;
       held = null;
+      stepMs = walkMs;
     }
     function move(direction, now) {
       const next = WorldGrid.step(layout, position, direction);
@@ -100,6 +104,7 @@ const TownWalk = (() => {
         } else if (destination) {
           const arrived = destination;
           destination = null;
+          stepMs = walkMs;
           visit(arrived);
         }
       }
@@ -118,12 +123,14 @@ const TownWalk = (() => {
               facing: position.facing,
             }
           : position;
+        view = WorldArt.camera(layout, visual);
         WorldArt.draw(canvas, {
           layout,
           region: run.region,
           age: run.age,
           portrait: run.portrait,
           position: visual,
+          camera: view,
           time: reduced ? 0 : now,
           walking: Boolean(animation) && !reduced,
         });
@@ -137,6 +144,8 @@ const TownWalk = (() => {
       stop();
       route = steps;
       destination = interaction;
+      // Long walks across town are taken at a jog.
+      stepMs = steps.length > 8 ? hurryMs : walkMs;
       return true;
     }
     function goPlace(index) {
@@ -163,10 +172,12 @@ const TownWalk = (() => {
     function tap(event) {
       const bounds = canvas.getBoundingClientRect();
       const x = Math.floor(
-        ((event.clientX - bounds.left) / bounds.width) * layout.width
+        (((event.clientX - bounds.left) / bounds.width) * view.w + view.x) /
+          WorldArt.TILE
       );
       const y = Math.floor(
-        ((event.clientY - bounds.top) / bounds.height) * layout.height
+        (((event.clientY - bounds.top) / bounds.height) * view.h + view.y) /
+          WorldArt.TILE
       );
       if (x === position.x && y === position.y) {
         inspect();
@@ -242,6 +253,7 @@ const TownWalk = (() => {
       inspect,
       stop,
       key,
+      position: () => ({ ...position }),
       dispose() {
         disposed = true;
         cancelAnimationFrame(frame);

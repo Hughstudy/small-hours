@@ -102,7 +102,7 @@
       actionLabel: 'Make a map together',
       outcome:
         'The new pupil added a favourite corner to your map and signed the bottom with you.',
-      effects: { bonds: 1, interest: 'community', flag: 'in-classmate-met' },
+      effects: { social: 3, interest: 'community', flag: 'in-classmate-met' },
     }),
     opportunity('ipshita', {
       id: 'in-practice-papers',
@@ -117,7 +117,7 @@
       outcome:
         'You compared two ways of reading the same question. Next time, both of you knew where to begin.',
       requires: { flags: ['in-classmate-met'] },
-      effects: { skill: 1, interest: 'learning' },
+      effects: { smarts: 3, study: 1, interest: 'learning' },
     }),
     opportunity('pallavi', {
       id: 'in-study-desk',
@@ -131,7 +131,7 @@
       actionLabel: 'Ask about class times',
       outcome:
         'You took home a page of class times and wrote down when to ask about study sponsorship.',
-      effects: { skill: 1, interest: 'learning', flag: 'in-study-times' },
+      effects: { smarts: 2, interest: 'learning', flag: 'in-study-times' },
     }),
     opportunity('pallavi', {
       id: 'in-sponsor-questions',
@@ -146,7 +146,7 @@
       outcome:
         'You pencilled fees into one column and hours of paid work into another. A place on the programme would still need an application.',
       requires: { flags: ['in-study-times'] },
-      effects: { skill: 1, interest: 'learning' },
+      effects: { smarts: 2, interest: 'learning' },
     }),
     opportunity('snehal', {
       id: 'in-workshop-referral',
@@ -160,7 +160,7 @@
       actionLabel: 'Meet the technician',
       outcome:
         'The technician showed you the qualifications listed for one assembly post. You kept the contact and the bus timetable.',
-      effects: { bonds: 1, interest: 'work', flag: 'in-technician-met' },
+      effects: { social: 3, interest: 'work', flag: 'in-technician-met' },
     }),
     opportunity('yashodabai', {
       id: 'in-harvest-calendar',
@@ -174,7 +174,7 @@
       actionLabel: 'Set up a check-in',
       outcome:
         'The relative chose a time after the morning water run. You marked it on the kitchen calendar and left space for changes.',
-      effects: { bonds: 1, interest: 'care' },
+      effects: { social: 3, interest: 'care' },
     }),
 
     opportunity('yao', {
@@ -189,7 +189,7 @@
       actionLabel: 'Try a stitch',
       outcome:
         'You kept the little square with its first row of stitches. The teacher invited you back for curved stitches once you have two craft experiences. This visit counts as one. You can earn another by choosing a craft activity at the workshop.',
-      effects: { skill: 1, interest: 'craft', flag: 'cn-stitch-sampler' },
+      effects: { skill: 3, interest: 'craft', flag: 'cn-stitch-sampler' },
     }),
     opportunity('yao', {
       id: 'cn-turning-stitches',
@@ -204,7 +204,7 @@
       outcome:
         'The new row followed the curve. You could pick out every stitch you made on both visits.',
       requires: { flags: ['cn-stitch-sampler'], interests: { craft: 2 } },
-      effects: { skill: 1, interest: 'craft' },
+      effects: { skill: 4, interest: 'craft' },
     }),
     opportunity('myles', {
       id: 'cn-supper-seconds',
@@ -219,7 +219,7 @@
       outcome:
         'The guest smiled and said they were full. The host set the dish down, and the conversation carried on.',
       effects: {
-        bonds: 1,
+        social: 3,
         interest: 'community',
         flag: 'cn-supper-introduction',
       },
@@ -236,7 +236,12 @@
       actionLabel: 'Go to games evening together',
       outcome:
         'You learnt a new card game and left with an invitation to play again.',
-      effects: { bonds: 1, interest: 'community', flag: 'cn-games-friend' },
+      effects: {
+        social: 3,
+        mood: 2,
+        interest: 'community',
+        flag: 'cn-games-friend',
+      },
     }),
     opportunity('xu', {
       id: 'cn-wayfinding',
@@ -250,7 +255,7 @@
       actionLabel: 'Take a visitor-desk shift',
       outcome:
         'A visitor asked where to see the water. Together with the volunteer, you traced a bus ride that followed the bank.',
-      effects: { bonds: 1, interest: 'community' },
+      effects: { social: 3, mood: 2, interest: 'community' },
     }),
 
     opportunity('martha', {
@@ -265,7 +270,7 @@
       actionLabel: 'Shape a roll',
       outcome:
         'The baker tucked the seam underneath and let you shape the next one. You recognised your lopsided roll after it came out of the oven.',
-      effects: { skill: 1, interest: 'craft', flag: 'eu-bakery-visit' },
+      effects: { skill: 3, interest: 'craft', flag: 'eu-bakery-visit' },
     }),
     opportunity('martha', {
       id: 'eu-bakery-trial',
@@ -280,7 +285,7 @@
       outcome:
         'You helped shape a tray and swept flour from the bench. Over breakfast, you asked what a whole week of those mornings would feel like.',
       requires: { flags: ['eu-bakery-visit'] },
-      effects: { skill: 1, interest: 'work', flag: 'eu-bakery-trial-done' },
+      effects: { skill: 3, interest: 'work', flag: 'eu-bakery-trial-done' },
     }),
     opportunity('anitha', {
       id: 'eu-kitchen-table',
@@ -294,7 +299,7 @@
       actionLabel: 'Share a table',
       outcome:
         'You traded names while the food warmed. Before leaving, you agreed on a time to meet at the square.',
-      effects: { bonds: 1, interest: 'community', flag: 'eu-kitchen-contact' },
+      effects: { social: 3, interest: 'community', flag: 'eu-kitchen-contact' },
     }),
     opportunity('anitha', {
       id: 'eu-second-supper',
@@ -309,7 +314,7 @@
       outcome:
         'This time your acquaintance gave the directions. By the bakery door you had another afternoon on the calendar.',
       requires: { flags: ['eu-kitchen-contact'] },
-      effects: { bonds: 1, interest: 'community' },
+      effects: { social: 3, mood: 2, interest: 'community' },
     }),
 
     opportunity('anita', {
@@ -324,7 +329,12 @@
       actionLabel: 'Work through it together',
       outcome:
         'Each of you spotted a different part of the answer. You agreed to look for each other at the same table.',
-      effects: { bonds: 1, interest: 'learning', flag: 'us-study-partner-met' },
+      effects: {
+        social: 3,
+        study: 1,
+        interest: 'learning',
+        flag: 'us-study-partner-met',
+      },
     }),
     opportunity('anita', {
       id: 'us-tutoring-hour',
@@ -339,7 +349,7 @@
       outcome:
         'Three pupils came with questions. You and your friend took turns explaining and listening.',
       requires: { flags: ['us-study-partner-met'] },
-      effects: { skill: 1, interest: 'learning' },
+      effects: { smarts: 3, study: 1, interest: 'learning' },
     }),
     opportunity('conor', {
       id: 'us-course-calendar',
@@ -353,7 +363,7 @@
       actionLabel: 'Try a part-time timetable',
       outcome:
         'You marked class time, travel and study on one sheet. The adviser circled the desk to visit if you decide to enrol.',
-      effects: { skill: 1, interest: 'learning', flag: 'us-college-desk' },
+      effects: { smarts: 2, interest: 'learning', flag: 'us-college-desk' },
     }),
     opportunity('conor', {
       id: 'us-interview-clothes',
@@ -368,7 +378,7 @@
       outcome:
         'You labelled the sleeves and helped a visitor find a jacket they could wear to an interview.',
       requires: { flags: ['us-college-desk'] },
-      effects: { bonds: 1, interest: 'care' },
+      effects: { social: 3, interest: 'care' },
     }),
   ];
 })();

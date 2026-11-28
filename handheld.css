@@ -544,8 +544,8 @@ h2 {
   pointer-events: none;
   background: repeating-linear-gradient(
     to right,
-    transparent 0 calc(8.3333% - 1px),
-    #6c806c80 calc(8.3333% - 1px) 8.3333%
+    transparent 0 calc(10% - 1px),
+    #6c806c80 calc(10% - 1px) 10%
   );
 }
 .path li {
@@ -1232,4 +1232,465 @@ dialog .story {
   .pad button {
     touch-action: none;
   }
+}
+
+/* Capabilities, life course and money */
+.attr-a b {
+  font: 700 0.78rem/1 var(--mono);
+  color: var(--ink);
+}
+.money-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.money-line span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.money-line .ico {
+  width: 16px;
+  height: 16px;
+  color: #7c5b0a;
+}
+.money-line b {
+  font: 700 0.86rem/1.3 var(--mono);
+}
+.facts dd {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+}
+.course li {
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 0;
+  padding: 3px 0;
+  line-height: 1.35;
+  font-size: 0.84rem;
+}
+.course li i {
+  margin-top: 4px;
+  flex: none;
+}
+.course li:before {
+  top: 14px;
+}
+.course .course-age {
+  flex: none;
+  width: 1.9em;
+  text-align: right;
+  font: 700 0.72rem/1.6 var(--mono);
+  color: var(--muted);
+}
+.course .past {
+  color: var(--ink);
+}
+.course .more {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  vertical-align: middle;
+}
+.chip {
+  font: 700 0.7rem/1.35 var(--mono);
+  padding: 1px 5px;
+  border: 1px solid;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.chip.up {
+  color: #2d5a33;
+  background: #dff0d2;
+  border-color: #8fb77d;
+}
+.chip.down {
+  color: #7a3320;
+  background: #f7dfd3;
+  border-color: #d39a84;
+}
+
+/* The year and what is fixed in it */
+.year-time {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.year-time small {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.time-blocks i.fixed {
+  border-color: #3f5563;
+  background: repeating-linear-gradient(
+    45deg,
+    #6f8794 0 2px,
+    #a9bcc6 2px 4px
+  );
+}
+.time-blocks i.fixed.job {
+  border-color: #6a5320;
+  background: repeating-linear-gradient(
+    45deg,
+    #b08c3c 0 2px,
+    #e2c988 2px 4px
+  );
+}
+.time-blocks i.fixed.care,
+.time-blocks i.fixed.busy {
+  border-color: #7a4a3c;
+  background: repeating-linear-gradient(
+    45deg,
+    #c08572 0 2px,
+    #ecc6b6 2px 4px
+  );
+}
+.time-blocks i.used {
+  background: #f4f4e4;
+  border-style: dashed;
+}
+.decision-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fff0c2;
+  border: var(--frame);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+}
+.decision-banner div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.decision-banner .eyebrow {
+  color: #725218;
+}
+.decision-banner .btn {
+  flex: none;
+}
+
+/* Twelve places */
+.destination.closed {
+  color: #5d685b;
+  background: #ecebdc;
+  border-style: dashed;
+}
+.dest-name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.dest-name small {
+  font: 700 0.68rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #55724d;
+}
+.destination.closed .dest-name small {
+  color: #7a6a3c;
+}
+@media (min-width: 1000px) {
+  .destination-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Inside a place */
+.visit-blurb {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.activity-row .chips {
+  display: flex;
+  margin-top: 5px;
+}
+.activity-row > span:first-child,
+.offer-row > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.activity-row b,
+.offer-row b {
+  display: block;
+}
+.why {
+  color: #8a4a24 !important;
+  font-weight: 700 !important;
+}
+.offer-list {
+  display: grid;
+  gap: 6px;
+}
+.offer-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 11px;
+  border: 1px solid #a9b799;
+  border-radius: 2px;
+  background: #f4f4e4;
+}
+.offer-row small {
+  display: block;
+  color: #526253;
+  font: 400 0.84rem/1.45 var(--sans);
+  margin-top: 2px;
+}
+.offer-row.locked {
+  background: #ecebdc;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 45%;
+}
+.btn.small,
+.ghost.small {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 0.8rem;
+}
+.held {
+  font: 700 0.74rem/1.3 var(--mono);
+  color: #37583b;
+  font-style: normal;
+}
+.action-row {
+  background: #fbf3d9;
+  border-color: #c9b781;
+}
+.visit-body .locked-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #f1ecd8;
+  border-left: 3px solid #b39a52;
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.locked-note .ico {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Year report and decisions */
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: grid;
+  gap: 7px;
+}
+.report-list li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: #3c4d3f;
+}
+.report-list .ico {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: #42634a;
+}
+.report-change {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.report-change .eyebrow {
+  color: var(--muted);
+}
+.modalpad > p.result {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #fff0c2;
+  border-left: 3px solid #c59b2e;
+  padding: 8px 10px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.result .ico {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: none;
+  color: #a8791a;
+}
+.decision .choices {
+  margin-top: 12px;
+}
+.choice .check {
+  font-weight: 700;
+}
+.choice .check.ok {
+  color: #2d5a33;
+}
+.choice .check.risk {
+  color: #8a4a24;
+}
+.modalpad > p.outcome {
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.modal-head .eyebrow {
+  color: var(--muted);
+}
+
+/* Town atlas drawn from the walkable town */
+.atlas {
+  position: relative;
+  border: var(--frame);
+  line-height: 0;
+  background: #344d3b;
+}
+.atlas-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.pin.closed {
+  background: #6b7668;
+  border-color: #d9d3ba;
+}
+
+/* Journal and guide */
+.entry.same-age .metadata {
+  display: none;
+}
+.entry.same-age {
+  padding-top: 4px;
+}
+.entry.milestone b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.entry.milestone .ico {
+  width: 14px;
+  height: 14px;
+  color: #a8791a;
+}
+.weights.course-table td:first-child,
+.weights.course-table th:first-child {
+  width: 3.4em;
+  font-family: var(--mono);
+}
+.weights.course-table td:last-child,
+.weights.course-table th:last-child {
+  text-align: left;
+}
+.place-list {
+  padding-left: 1.1rem;
+  margin: 6px 0;
+}
+.place-list li {
+  margin-bottom: 5px;
+  font-size: 0.92rem;
+}
+@media (max-width: 460px) {
+  .year-time small {
+    display: none;
+  }
+  .offer-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .row-actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+}
+
+.year-card {
+  padding: 8px 12px;
+  background: var(--paper);
+  border: var(--frame);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+}
+.year-card summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.year-card summary::-webkit-details-marker {
+  display: none;
+}
+.year-card summary:after {
+  content: 'Details';
+  margin-left: auto;
+  font: 700 0.7rem/1.4 var(--mono);
+  color: #426748;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.year-card[open] summary:after {
+  content: 'Hide';
+}
+.year-card .eyebrow {
+  color: var(--muted);
+}
+.year-card .quiet {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.year-card .report-list {
+  margin: 9px 0 3px;
+}
+.uses {
+  margin: 6px 0 0;
+  display: grid;
+  gap: 5px;
+}
+.uses dt {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.uses dd {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.year-card.plain summary {
+  cursor: default;
+}
+.year-card.plain summary:after {
+  content: none;
+}
+
+.modalpad > p.chat-gain {
+  font-size: 0.85rem;
+  color: var(--muted);
 }

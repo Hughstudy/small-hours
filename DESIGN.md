@@ -2,15 +2,21 @@
 
 ## Playable neighbourhood
 
-The first milestone is playable across four towns. Each has a walkable street map, four destinations with interiors, neighbours and an illustrated atlas. Use arrows or WASD, the on-screen pad, or tap to walk. Press **E** beside a neighbour or at a doorway. **Around town** also takes the player to a destination. A caregiver accompanies the youngest characters.
+The first milestone is playable across four towns. Each has a walkable street map larger than the screen, twelve places with interiors, neighbours and a town atlas. Use arrows or WASD, the on-screen pad, or tap to walk. Press **E** beside a neighbour or at a doorway. **Around town** also takes the player to a place. A caregiver accompanies the youngest characters.
 
-Each age offers four commitments for everyday activities and optional encounters. Walking, talking and browsing are free. **Advance year** is the player’s decision even when slots are unused. At the end of the sampled lifespan, the player can revisit the journal and start a new, independent life.
+Places open by age. A newborn is carried to the home, the market, the clinic and the park. Kindergarten opens the school building, the workshop welcomes visitors from six, and the offices and the college wait for the teenage years.
+
+Each age offers four time slots. School, a job and a small child take a fixed share at the ages the setting’s laws and institutions set, and the rest goes to everyday activities and optional encounters. Walking, talking and browsing are free. **Advance year** is the player’s decision even when slots are unused. At the end of the sampled lifespan, the player can revisit the journal and start a new, independent life.
+
+Five capabilities move with those choices and decide what follows: Health, Intelligence, Craft, Social and Happiness. An exam result opens or closes the next school. Qualifications, fields and capability levels decide which jobs and promotions are available. Money is earned, taxed, spent around town and saved.
+
+Later life follows each setting’s retirement rules. The pension starts at the pension age, and a salaried post ends there where contracts say so. Work after it is part-time, light and bounded by Health. Day schools and full-time courses take entrants up to an age, and evening and open routes stay open.
 
 Nineteen opportunities across the four boards adapt twelve real accounts. Seven continue an earlier experience. A child who tried a stitch in Willow Quay, for example, can practise craft at the workshop and return to the sampler. In Rivermill, finding a study partner can lead to running a tutoring hour together. Each branch records the choice the player actually made.
 
 ## Longer-term design
 
-The next milestones add credentials, relocation and family succession. The intended family game lets a player stay with a parent or take over as a child who has their own age, abilities and history. Those systems are planned work.
+Schooling, credentials, savings, a partner and children are now part of a single life. The next milestones add relocation and family succession. The intended family game lets a player stay with a parent or take over as a child who has their own age, abilities and history. Those systems are planned work.
 
 ## Where the life templates come from
 
@@ -45,9 +51,9 @@ Use an imagined contemporary period across generations. Ages and family relation
 
 ## Build order
 
-1. **Playable neighbourhood. Completed.** Walk to any of four local destinations, speak to neighbours, choose age-appropriate activities, take or pass on a documented opportunity, and advance each year through death. The illustrated atlas and compatible earlier journals are available.
-2. **Education and relocation.** Implement savings, credentials and one India-to-Freiburg opportunity end to end, identifying Kerala as the origin of the documented case and the game town as a geographic adaptation. Include the first shifts and an ordinary encounter after work. Verify that accepting once charges the correct amount, changes the next events and survives a reload. Verify that declining preserves the character’s local path.
-3. **A second generation.** Add parenthood, a shared family timeline, a taught lesson, and both immediate and later handoffs. Verify the child’s age, assets and relationships after a handoff or reload. A character who dies without a living child can always begin a fresh run.
+1. **Playable neighbourhood. Completed.** Walk to any of twelve local places, speak to neighbours, choose age-appropriate activities, take or pass on a documented opportunity, and advance each year through death. The town atlas and compatible earlier journals are available.
+2. **Education and relocation. Education completed.** Each setting has its school system, exams, vocational and academic routes, adult second-chance courses, jobs with requirements, savings, a partner and children. Still to do: one India-to-Freiburg opportunity end to end, identifying Kerala as the origin of the documented case and the game town as a geographic adaptation. Include the first shifts and an ordinary encounter after work. Verify that accepting once charges the correct amount, changes the next events and survives a reload. Verify that declining preserves the character’s local path.
+3. **A second generation.** Children are born and grow up beside the player. Add a shared family timeline, a taught lesson, and both immediate and later handoffs. Verify the child’s age, assets and relationships after a handoff or reload. A character who dies without a living child can always begin a fresh run.
 4. **Relocation across the four towns.** Extend the existing local encounters with cross-town offers, careers, family scenes and settlement experiences. Test each town as an origin and a destination, migrating existing saves and running multiple generations on GitHub Pages.
 
 Keep the game static and browser-local. A future versioned family save would identify the active person and connect people, households and towns. Existing characters can become generation-one founders with their old age, resources, career and journal intact. Where an old save does not record a completed qualification, leave it unspecified.

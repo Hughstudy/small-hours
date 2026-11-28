@@ -4,7 +4,7 @@ A town can give a character a school or a workshop. A life template explains why
 
 ## In the playable towns
 
-All twelve accounts below inform the nineteen optional opportunities in the current game. Enter a landmark or read its notice under **Around town** to see the real account beside the fictional scene. Taking the opportunity uses one of the year’s four commitments. Reading it or choosing **Pass this year** is free. Accepted opportunities appear in the life journal.
+All twelve accounts below inform the nineteen optional opportunities in the current game. Enter one of a town’s first four places or read its notice under **Around town** to see the real account beside the fictional scene. Taking the opportunity uses one free time slot. Reading it or choosing **Pass this year** is free. Accepted opportunities appear in the life journal.
 
 | Town | Optional encounters | Examples in play |
 | --- | ---: | --- |
