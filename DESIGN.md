@@ -1,20 +1,26 @@
 # Small Hours
 
-## Proposed game
+## Playable neighbourhood
 
-Play one person at a time in an original, top-down 8-bit town. Walk a child to school, learn a trade, save for a move or spend an afternoon with family. Death ends the character’s run. The player can begin a fresh life or continue the history of a family they helped build.
+The first milestone is playable across four towns. Each has a walkable street map, four destinations with interiors, neighbours and an illustrated atlas. Use arrows or WASD, the on-screen pad, or tap to walk. Press **E** beside a neighbour or at a doorway. **Around town** also takes the player to a destination. A caregiver accompanies the youngest characters.
 
-The four illustrated maps remain the town atlases. Play uses original tiles, walk cycles, residents, buildings and dialogue. During infancy the controllable sprite is a caregiver carrying the baby. Later, the player walks as the character. The design targets keyboard, pointer and touch, with a menu route to each destination.
+Each age offers four commitments for everyday activities and optional encounters. Walking, talking and browsing are free. **Advance year** is the player’s decision even when slots are unused. At the end of the sampled lifespan, the player can revisit the journal and start a new, independent life.
+
+Nineteen opportunities across the four boards adapt twelve real accounts. Seven continue an earlier experience. A child who tried a stitch in Willow Quay, for example, can practise craft at the workshop and return to the sampler. In Rivermill, finding a study partner can lead to running a tutoring hour together. Each branch records the choice the player actually made.
+
+## Longer-term design
+
+The next milestones add credentials, relocation and family succession. The intended family game lets a player stay with a parent or take over as a child who has their own age, abilities and history. Those systems are planned work.
 
 ## Where the life templates come from
 
-Build each story from a documented episode. The [life template collection](LIFE_TEMPLATES.md) covers education interrupted by household finances, domestic migration, intergenerational craft learning, adult retraining, retirement and cultural adjustment. Each entry records the actual location, what happened, the endpoint of the evidence and a decision proposed for a fictional character.
+The optional town encounters use documented episodes. The [life template collection](LIFE_TEMPLATES.md) covers education interrupted by household finances, domestic migration, intergenerational craft learning, adult retraining, retirement and cultural adjustment. Each entry records the actual location, what happened, the endpoint of the evidence and a decision proposed for a fictional character.
 
-The first adult relocation template draws on Anitha Shaji’s move from Kerala to Freiburg. An experienced nurse encountered a different documentation system, could ask colleagues for help and made friends in a shared kitchen. Her family was still in India when interviewed. The player can decide which opportunity to use first. Qualification recognition and family reunification stay open until later events support them. [Goethe-Institut interview](https://www.goethe.de/ins/in/en/spr/led/vid/ans.html)
+The planned adult relocation sequence draws on Anitha Shaji’s move from Kerala to Freiburg. An experienced nurse encountered a different documentation system, could ask colleagues for help and made friends in a shared kitchen. Her family was still in India when interviewed. The proposed sequence would let the player decide which opportunity to use first. Qualification recognition and family reunification stay open until later events support them. [Goethe-Institut interview](https://www.goethe.de/ins/in/en/spr/led/vid/ans.html)
 
 For a child’s perspective, the Pune school-return template draws on a separate family. The contrast matters. A parent’s move can be a homecoming while their child has to learn a new subject and meet an entire class. [Akshara International School’s student and parent accounts](https://www.akshara.in/teaching-methodology/a-journey-from-the-us-to-akshara-international-school-pune/)
 
-## Rules
+## Planned rules for relocation and family play
 
 | System | Proposed behaviour |
 | --- | --- |
@@ -24,7 +30,7 @@ For a child’s perspective, the Pune school-return template draws on a separate
 | Relocation | Town noticeboards can offer study places, paid apprenticeships, jobs or family reunions. Each fictional offer states its conditions, costs, support and destination. Money can pay a deposit. A qualification can open an offer. A scholarship or employer contribution can help someone with little cash. Staying has value through established work and relationships. |
 | Settling in | Track familiarity with a particular task, people the character can ask for help, and family members living elsewhere. Prior visits, role, language experience and available support shape which episode fits. A shared routine can change for residents and newcomers together. |
 | After a move | Update residence, map, local contacts and future events. Keep age, nationality, qualifications, accumulated history and family links. Record the move and its cost once. A move never grants another lifespan draw. |
-| A child | During adulthood the player may choose parenthood. Caring for a child competes for time and savings. Record birth town, parentage, age, household and a fresh learning profile. The child’s birthplace reflects the family’s residence. In the first release, a single simulated parent passes on their recorded nationality as an explicit simplification. |
+| A child | During adulthood the player may choose parenthood. Caring for a child competes for time and savings. Record birth town, parentage, age, household and a fresh learning profile. The child’s birthplace reflects the family’s residence. In the proposed family milestone, a single simulated parent passes on their recorded nationality as an explicit simplification. |
 | Taking over | After a birth the player can stay with the parent or switch to the child. On the parent’s death, offer each living child or a fresh founder. A child who is already ten starts at ten with an age-appropriate history. If control passes early, the parent continues as a resident. A completed handoff is permanent. |
 | Family legacy | The child can carry one lesson the parent actually taught, one keepsake and connections they share. Give the child their own abilities and interests. A household asset has one owner or shared pool, so changing the active character cannot duplicate savings. |
 | Roguelike variation | Each run varies starting circumstances, neighbours, offers, setbacks and encounters. Confirmed decisions persist. The family journal keeps moves, memories and relationships across generations. Starting a fresh founder archives the previous story and begins a new independent draw. |
@@ -33,15 +39,15 @@ For a child’s perspective, the Pune school-return template draws on a separate
 
 Keep the existing birth weights, adult wealth proxies and period survival tables documented in [the setting notes](SETTING.md). Use UNESCO’s classifications to map local qualifications when comparing educational paths. The playable credential names should still be specific to each town. [UNESCO education classifications](https://www.uis.unesco.org/en/methods-and-tools/isced)
 
-The UN publishes counts of people living in different destinations by origin. Those counts describe the accumulated migrant population. Estimating the annual chance of a personal job offer or move would require other evidence. For the first release, use documented pathways for offers and label any fictional costs or acceptance rules as game mechanics. They do not determine legal eligibility. [UN international migrant stock](https://www.un.org/development/desa/pd/content/International-migrant-stock)
+The UN publishes counts of people living in different destinations by origin. Those counts describe the accumulated migrant population. Estimating the annual chance of a personal job offer or move would require other evidence. For the relocation milestone, use documented pathways for offers and label any fictional costs or acceptance rules as game mechanics. They do not determine legal eligibility. [UN international migrant stock](https://www.un.org/development/desa/pd/content/International-migrant-stock)
 
 Use an imagined contemporary period across generations. Ages and family relationships advance together while town institutions use the documented baseline. Each child gets a fresh mortality draw. Cash inheritance and lessons are game rules. A parent’s learning score supplies no automatic bonus to a child.
 
 ## Build order
 
-1. **Playable neighbourhood.** Finish the walkable scene, doors, conversations, age-appropriate sprites and one complete birth-to-death path. Keep the illustrated atlas and old journals accessible.
+1. **Playable neighbourhood. Completed.** Walk to any of four local destinations, speak to neighbours, choose age-appropriate activities, take or pass on a documented opportunity, and advance each year through death. The illustrated atlas and compatible earlier journals are available.
 2. **Education and relocation.** Implement savings, credentials and one India-to-Freiburg opportunity end to end, identifying Kerala as the origin of the documented case and the game town as a geographic adaptation. Include the first shifts and an ordinary encounter after work. Verify that accepting once charges the correct amount, changes the next events and survives a reload. Verify that declining preserves the character’s local path.
 3. **A second generation.** Add parenthood, a shared family timeline, a taught lesson, and both immediate and later handoffs. Verify the child’s age, assets and relationships after a handoff or reload. A character who dies without a living child can always begin a fresh run.
-4. **Four-town release.** Add locally grounded offers, careers, family scenes and neighbours across all four boards. Test each town as an origin and a destination, migrating existing saves and running multiple generations on GitHub Pages.
+4. **Relocation across the four towns.** Extend the existing local encounters with cross-town offers, careers, family scenes and settlement experiences. Test each town as an origin and a destination, migrating existing saves and running multiple generations on GitHub Pages.
 
-Keep the game static and browser-local. A versioned family save identifies the active person and connects people, households and towns. Existing characters can become generation-one founders with their old age, resources, career and journal intact. Where an old save does not record a completed qualification, leave it unspecified.
+Keep the game static and browser-local. A future versioned family save would identify the active person and connect people, households and towns. Existing characters can become generation-one founders with their old age, resources, career and journal intact. Where an old save does not record a completed qualification, leave it unspecified.

@@ -1,4 +1,10 @@
 @font-face {
+  font-family: Pixel;
+  src: url('./assets/silkscreen.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: DM Sans;
   src: url('./assets/dm-sans-normal-400.ttf');
 }

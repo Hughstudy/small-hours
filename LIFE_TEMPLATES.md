@@ -1,12 +1,23 @@
 # Life templates for Small Hours
 
-A town can give a character a school or a workshop. A life template explains why walking through its door matters. The accounts below supply the circumstances, the people or institutions involved, and an observed outcome. Each proposed decision belongs to the fictional player. The people named here are sources for the design, and appear in the research notes only.
+A town can give a character a school or a workshop. A life template explains why walking through its door matters. The accounts below supply the circumstances, the people or institutions involved, and an observed outcome. Each proposed decision belongs to the fictional player. The source notes name the people whose accounts informed the game. The player and the people they meet are fictional.
 
-## Which episode fits this life?
+## In the playable towns
 
-Select episodes by circumstances. A player who left school can return when evening or second-chance study is available. A retired player who knows a town can volunteer to guide visitors. An experienced worker arriving abroad can be excellent at their trade and unfamiliar with a particular tool. Nationality alone triggers none of those events.
+All twelve accounts below inform the nineteen optional opportunities in the current game. Enter a landmark or read its notice under **Around town** to see the real account beside the fictional scene. Taking the opportunity uses one of the year’s four commitments. Reading it or choosing **Pass this year** is free. Accepted opportunities appear in the life journal.
 
-The following are episodes within lives. When a source ends, its evidence ends. A later episode can come from a separate account if the player actually meets its prerequisites. The journal should give each episode its own source link. Exhibiting five alternatives in one town says nothing about their frequency among residents. Existing demographic weights apply to births and survival. The prevalence of these individual stories is unknown.
+| Town | Optional encounters | Examples in play |
+| --- | ---: | --- |
+| Mula Ward | 6 | Welcome a new pupil and compare practice papers later, ask a second-chance adviser about returning to study, visit a factory open day or arrange a call with someone staying behind during the harvest. |
+| Willow Quay | 5 | Try embroidery and return to a sampler, clarify a guest’s wishes at supper, join a newcomer for games or take a visitor-desk shift in later life. |
+| Alderbrook | 4 | Shape a roll and try an early bakery visit later, or meet a newcomer at supper and reconnect for a walk. |
+| Rivermill | 4 | Meet a study partner and host a tutoring hour, or explore a part-time course timetable and help at an interview-clothes exchange. |
+
+Place, age and recorded choices determine which opportunities appear. Seven are follow-ups. The second embroidery lesson also calls for some craft practice. Opening a notice gives the player time to see its circumstances, source and action before spending a slot. An invitation to welcome a newcomer can fit the local resident’s life even though the published account was told by someone who moved.
+
+## Reading the accounts
+
+Each **Player decision** below is a design idea derived from the account. The table above lists today’s local adaptations. Ideas involving a move, a credential, family finances or control of a child are proposals for later milestones. The documents support individual sequences. Their frequency in any population is unknown. The demographic draws for births and survival are described in the [setting notes](SETTING.md).
 
 ## Education, work, family and later life
 
@@ -86,7 +97,7 @@ Marta, a Spanish translator, studied in Beijing on scholarships before returning
 
 **Player decision.** Keep prior language experience when a character returns. Rebuild the daily social routine around their new workplace. Staying in touch with an old friend may be the most meaningful action that week. The verified origin was Spain. A Freiburg-to-Suzhou work transfer would need its own sourcing to claim that specific route.
 
-## First sequence to test
+## Proposed relocation sequence to test
 
 Use the Freiburg nursing account for the first adult relocation sequence. Use the Pune school account for a separate child-return sequence. The families in the two accounts are unrelated.
 
@@ -105,4 +116,4 @@ The table proposes game controls. The interviews establish where the options cam
 - Years between documented episodes can remain unspecified. Use population data for survival. Do not assign a cause of death, a marriage or a child to complete a real person’s story.
 - School, employer and training-provider profiles often select successful participants. The elder’s seasonal absence, paused education and unresolved family reunion also belong in the template library. Numerical weights require evidence with a denominator.
 - A source about an exchange visit establishes what happened on that visit. A domestic move establishes what happened on that route. Permanent international settlement, other directions of travel, recognition rules and reunification outcomes need their own records before being represented as documented routes.
-- The currently playable text predates this research and contains authored fiction. These templates are the design basis for replacing or identifying those scenes. The existing setting guide remains the reference for demographic calibration.
+- The playable opportunities adapt specific moments from these accounts. Full relocation and family histories require additional evidence for each new route or relationship. Earlier milestone scenes remain part of the historical prototype and its saved journals.

@@ -103,8 +103,9 @@ const App = (() => {
     guideRegion,
     journalNumber,
     view,
-    modalReturn = null,
-    focusAfter = null;
+    focusAfter = null,
+    walker = null,
+    visiting = null;
   function validRun(r) {
     return (
       r &&
@@ -130,8 +131,7 @@ const App = (() => {
           r.stats[k] <= LifeEngine.MAX_STAT
       ) &&
       ['active', 'complete', 'retired'].includes(r.status) &&
-      Number.isInteger(r.step) &&
-      (r.status !== 'active' || LifeEngine.current(r))
+      Number.isInteger(r.step)
     );
   }
   function load() {
@@ -187,15 +187,11 @@ const App = (() => {
   }
   function map(r, large = false) {
     const id = r.region,
-      t = TOWNS[id],
-      chapter = LifeEngine.current(r);
+      t = TOWNS[id];
     const mark = (place, i) => {
-      const pos = coords[id][i],
-        active = chapter?.place === i;
+      const pos = coords[id][i];
       return (
-        '<button class="pin ' +
-        (active ? 'active' : '') +
-        '" data-place="' +
+        '<button class="pin" data-place="' +
         i +
         '" style="left:' +
         pos[0] +
@@ -203,7 +199,6 @@ const App = (() => {
         pos[1] +
         '%" aria-label="' +
         esc(place) +
-        (active ? ', current location' : '') +
         '">' +
         icon(symbols[id][i]) +
         '<span class="pin-label">' +
@@ -304,7 +299,7 @@ const App = (() => {
       '..ssjjlljjjss..',
       '...............',
     ];
-    const rows = r.age < 6 ? infant : adult;
+    const rows = r.age < 3 ? infant : adult;
     canvas.width = 15;
     canvas.height = 15;
     rows.forEach((row, y) =>
@@ -337,6 +332,24 @@ const App = (() => {
       ['Starting wealth', r.wealth.label],
       ['Learning score', String(r.aptitude)],
     ];
+    const interests = Object.entries(r.free?.interests || {}).sort(
+      (a, b) => b[1] - a[1]
+    );
+    const practice = interests.length
+      ? '<details class="practice"><summary>Interests developed</summary><dl class="facts">' +
+        interests
+          .map(
+            ([key, count]) =>
+              '<div><dt class="interest-fact">' +
+              esc(key) +
+              '</dt><dd>' +
+              esc(count) +
+              '</dd></div>'
+          )
+          .join('') +
+        '</dl></details>'
+      : '';
+    if (r.free?.rested) facts.push(['Rest bonus', 'Ready']);
     if (r.route) facts.push(['Chosen path', r.route]);
     return (
       '<aside class="right" aria-label="Character and life path"><section class="card side-pad"><div class="side-title eyebrow">' +
@@ -355,7 +368,9 @@ const App = (() => {
       icon('sprout') +
       ' Life resources</div><div class="attr-list">' +
       stats +
-      '</div></section><section class="card side-pad"><div class="side-title eyebrow">' +
+      '</div>' +
+      practice +
+      '</section><section class="card side-pad"><div class="side-title eyebrow">' +
       icon('route') +
       ' Life path</div><ol class="path">' +
       stages
@@ -380,17 +395,18 @@ const App = (() => {
   function ageText(age) {
     return age === 0 ? 'Newborn' : 'Age ' + age;
   }
-  function deltas(c) {
-    return ['skill', 'bonds', 'funds']
-      .filter((k) => c[k])
-      .map((k) => (c[k] > 0 ? '+' : '') + c[k] + ' ' + statNames[k])
-      .join(' · ');
-  }
+
   function ending(r) {
     if (r.age < 6)
       return 'Your life ended before your first days at school. The people who held you remember the time you shared.';
     if (r.age < 18)
       return 'Your life ended during your school years. The journal keeps the small decisions and friendships that belonged to you.';
+    if (!r.entries.length)
+      return (
+        'Your life began in ' +
+        TOWNS[r.region].name +
+        '. Your journal keeps that first page and the years you lived.'
+      );
     const highest = Object.keys(statNames).sort(
       (a, b) => r.stats[b] - r.stats[a]
     )[0];
@@ -402,102 +418,90 @@ const App = (() => {
         'What you set aside helped the people who came after you find their feet.',
     }[highest];
   }
-  function story(r) {
+  function memorial(r) {
     const prev = r.entries.at(-1);
     const recap = prev
       ? '<div class="recap"><strong>Last memory</strong> ' +
         esc(prev.outcome) +
         '</div>'
       : '';
-    if (r.status === 'complete')
-      return (
-        '<article class="story"><div class="story-inner"><div class="story-meta"><span class="eyebrow story-stage">' +
-        icon('leaf') +
-        ' Life complete</span><span class="age">Age ' +
-        deathDisplay(r) +
-        '</span></div><h2>Remembering ' +
-        esc(r.name) +
-        '</h2><p class="story-body">' +
-        esc(ending(r)) +
-        '</p>' +
-        recap +
-        '<div class="actions"><button class="primary" data-restart>Begin another life</button><button class="choice" data-journal>Read this life’s journal</button></div></div></article>'
-      );
-    const chapter = LifeEngine.current(r);
-    const choices = chapter.choices
-      .map((c, i) => {
-        const allowed = LifeEngine.canChoose(r, c);
-        const lock = allowed
-          ? ''
-          : 'Requires ' +
-            [
-              c.minFunds && r.stats.funds < c.minFunds
-                ? c.minFunds + ' resources or 6 bonds'
-                : '',
-              c.minSkill && r.stats.skill < c.minSkill
-                ? c.minSkill + ' skills'
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' and ') +
-            '. ';
-        return (
-          '<button class="choice" data-choice="' +
-          i +
-          '" ' +
-          (allowed ? '' : 'disabled') +
-          '><span class="key">' +
-          (allowed ? i + 1 : icon('lock')) +
-          '</span><span class="choice-text"><b>' +
-          esc(c.label) +
-          '</b><small>' +
-          esc(
-            lock +
-              (c.detail || '') +
-              (allowed && c.minFunds && r.stats.funds < c.minFunds
-                ? ' Your support network helps with the cost.'
-                : '')
-          ) +
-          '</small></span><span class="change">' +
-          esc(deltas(c)) +
-          '</span></button>'
-        );
-      })
-      .join('');
     return (
-      '<article class="story" aria-labelledby="chapter-title"><div class="story-inner"><div class="story-meta"><span class="eyebrow story-stage">' +
-      icon(chapter.encounter ? 'map' : 'book') +
-      (chapter.encounter
-        ? 'Town encounter'
-        : 'Chapter ' +
-          String(
-            TOWNS[r.region].chapters.findIndex((c) => c.age === chapter.age) + 1
-          ).padStart(2, '0') +
-          ' &nbsp; / &nbsp; ' +
-          esc(chapter.stage)) +
-      '</span><span class="age">Age ' +
-      r.age +
-      '</span></div><h2 id="chapter-title" tabindex="-1">' +
-      esc(chapter.title) +
+      '<article class="story"><div class="story-inner"><div class="story-meta"><span class="eyebrow story-stage">' +
+      icon('leaf') +
+      ' Life complete</span><span class="age">Age ' +
+      deathDisplay(r) +
+      '</span></div><h2>Remembering ' +
+      esc(r.name) +
       '</h2><p class="story-body">' +
-      esc(LifeEngine.interpolate(chapter.body, r, chapter)) +
+      esc(ending(r)) +
       '</p>' +
       recap +
-      '<div class="choices">' +
-      choices +
-      '</div></div></article>'
+      '<div class="actions"><button class="primary" data-restart>Begin another life</button><button class="choice" data-journal>Read this life’s journal</button></div></div></article>'
     );
   }
+  function overworld(r) {
+    const placeNames = TOWNS[r.region].places.map(esc).join(', ');
+    const arrows = { up: '▲', left: '◀', down: '▼', right: '▶' };
+    const pad = Object.entries(arrows)
+      .map(
+        ([dir, arrow]) =>
+          '<button type="button" data-dir="' +
+          dir +
+          '" aria-label="Walk ' +
+          dir +
+          '">' +
+          arrow +
+          '</button>'
+      )
+      .join('');
+    return `<section class="world-panel" aria-label="Playable town">
+      <div class="world-top"><span class="world-label">${icon('map')} Town streets</span>
+      <button class="atlas-toggle" data-map>${icon('map')} Town atlas</button></div>
+      <div class="world-screen"><canvas id="overworld" class="world-canvas" width="416" height="256"
+        tabindex="0" aria-label="Walk around ${esc(TOWNS[r.region].name)}. Use arrow keys or WASD to move, E to interact."
+        aria-describedby="walking-help">Use the Around town buttons to walk to ${placeNames}.</canvas></div>
+      <div class="world-controls"><div class="pad" aria-label="Directional controls">${pad}</div>
+      <button class="action-key" data-interact><kbd>E</kbd><span id="interaction-label">Look around</span></button>
+      <span class="key-hint" id="walking-help">Arrow keys or WASD to move<br>Tap a place to walk there</span></div>
+      <p class="world-feedback" id="street-message" role="status" hidden></p></section>`;
+  }
+  function timeMeter(r) {
+    const remaining = FreeLife.remaining(r);
+    return `<span class="time-meter" aria-label="${remaining} of 4 time slots left"><span aria-hidden="true" class="time-blocks">${[1, 2, 3, 4].map((n) => `<i class="${n <= remaining ? 'full' : ''}"></i>`).join('')}</span> ${remaining}/4 time</span>`;
+  }
+  function yearBar(r) {
+    return `<section class="year-bar" aria-label="This year"><div class="year-age">${icon('sun')}<strong>Age ${r.age}</strong></div>${timeMeter(r)}
+    <button class="primary advance" data-advance>Advance year <span aria-hidden="true">→</span></button></section>`;
+  }
+  function aroundTown(r) {
+    const town = TOWNS[r.region],
+      offers = FreeLife.opportunities(r);
+    return `<section class="town-directory card"><h2>Around town</h2><p>${r.age < 3 ? 'Your caregiver carries you around town. ' : ''}Walk and talk freely. Each activity uses one of your four time slots for the year.</p>
+    <div class="destination-grid">${town.places.map((name, i) => `<button data-walk-place="${i}" class="destination" aria-label="Walk to ${esc(name)}">${icon(symbols[r.region][i])}<span>${esc(name)}</span><span aria-hidden="true">→</span></button>`).join('')}</div>
+    ${offers.length ? `<div class="noticeboard"><h3>Optional opportunities</h3>${offers.map((o) => `<button class="notice" data-preview-offer="${esc(o.id)}"><span><b>${esc(o.title)}</b><small>${esc(town.places[o.place])}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}</section>`;
+  }
   function town(r) {
-    return (
-      mast('Town view', r) +
-      '<div class="board"><div class="left">' +
-      map(r) +
-      story(r) +
-      '</div>' +
-      sheet(r) +
-      '</div>'
-    );
+    const active = r.status === 'active';
+    return `<div class="mast"><div class="mast-main"><h1>${esc(TOWNS[r.region].name)}</h1>
+    <span class="metadata town-locality">${esc(RESEARCH[r.region].city)}</span></div>${runTag(r)}</div>
+    <div class="board"><div class="left">${active ? yearBar(r) + overworld(r) + aroundTown(r) : memorial(r) + map(r)}</div>${sheet(r)}</div>`;
+  }
+  function streetMessage(text) {
+    const message = document.getElementById('street-message');
+    if (message) {
+      message.hidden = !text;
+      message.textContent = text;
+    }
+  }
+  function walkTo(index) {
+    if (!walker) return;
+    if (DIALOG.open) close();
+    if (walker.goPlace(index)) {
+      streetMessage('');
+      const canvas = document.getElementById('overworld');
+      canvas.focus({ preventScroll: true });
+      canvas.scrollIntoView({ block: 'nearest' });
+    }
   }
   function sources(s) {
     return (
@@ -561,8 +565,17 @@ const App = (() => {
           'https://population.un.org/wpp/assets/Files/WPP2024_Methodology-Report_Final.pdf',
         ],
       ]) +
-      '</section><section><h3>Story rules</h3><p>Each run takes place in an imagined present. Towns, people, map locations and decisions are fictional. Chapters have fixed milestone ages. Neighbourhood encounters vary by seed. Skills, bonds and resources range from 0 to 12. Decisions can unlock extra choices and a work path. Six bonds can help cover a study route that would otherwise require four resource points. Reaching death closes the run and keeps its journal on this device.</p></section></details>'
+      '</section><section><h3>Story rules</h3><p>Each run takes place in an imagined present. Towns, people, map locations and decisions are fictional. Walk, talk and read freely. Each year has four time slots for everyday activities or optional opportunities. Only Advance year moves the clock. Age, interests and earlier choices can open follow-up opportunities. The Field guide links the accounts used to design them. Skills, bonds and resources range from 0 to 12. Reaching death closes the run and keeps its journal on this device.</p></section></details>'
     );
+  }
+  function caseNotes(region) {
+    const recorded = new Map(
+      OpportunityBook.filter((o) => o.region === region).map((o) => [
+        o.caseId,
+        o,
+      ])
+    );
+    return `<h3>Stories behind the opportunities</h3>${Array.from(recorded.values(), (o) => `<div class="case-note"><p>${esc(o.evidence)}</p>${sources([[o.sourceName, o.sourceUrl]])}</div>`).join('')}`;
   }
   function guide(r) {
     const k = guideRegion || r.region,
@@ -603,6 +616,7 @@ const App = (() => {
         .map(([h, p]) => '<h3>' + h + '</h3><p>' + esc(p) + '</p>')
         .join('') +
       sources(g.sources) +
+      caseNotes(k) +
       '</article><aside class="view-card"><span class="eyebrow">Setting data</span><h2>' +
       esc(g.region) +
       '</h2><h3>Birth share in the game</h3><p>' +
@@ -647,8 +661,14 @@ const App = (() => {
       esc(RESEARCH[sel.region].city) +
       '.</p></div>';
     const entries = sel.entries
-      .map(
-        (e) =>
+      .map((e) => {
+        const account =
+          e.opportunityId &&
+          OpportunityBook.find((o) => o.id === e.opportunityId);
+        const credit = account
+          ? sources([[account.sourceName, account.sourceUrl]])
+          : '';
+        return (
           '<div class="entry"><span class="metadata">Age ' +
           esc(e.age) +
           '</span><b>' +
@@ -657,8 +677,11 @@ const App = (() => {
           esc(e.label) +
           '. ' +
           esc(e.outcome) +
-          '</p></div>'
-      )
+          '</p>' +
+          credit +
+          '</div>'
+        );
+      })
       .join('');
     const end =
       sel.status === 'complete'
@@ -705,6 +728,8 @@ const App = (() => {
     );
   }
   function render() {
+    walker?.dispose();
+    walker = null;
     const page = location.hash.slice(1);
     view = navs.some((x) => x[0] === page) ? page : 'town';
     document.getElementById('navigation').innerHTML = navs
@@ -722,7 +747,25 @@ const App = (() => {
       .join('');
     document.getElementById('new-life').innerHTML = icon('dice') + ' New life';
     ROOT.innerHTML = { guide, journal, town }[view](state.run);
-    if (view === 'town') portrait(state.run);
+    if (view === 'town') {
+      portrait(state.run);
+      if (state.run.status === 'active')
+        walker = TownWalk.mount({
+          canvas: document.getElementById('overworld'),
+          run: state.run,
+          lookAround,
+          savePosition(position) {
+            state.run.walk = position;
+            streetMessage('');
+            save();
+          },
+          updatePrompt(label) {
+            document.getElementById('interaction-label').textContent = label;
+          },
+          visit,
+          say: streetMessage,
+        });
+    }
     saveStatus();
   }
   const xbtn =
@@ -730,6 +773,7 @@ const App = (() => {
     icon('close') +
     '</button>';
   function modal(html, large = false) {
+    walker?.stop();
     if (!DIALOG.open) focusAfter = document.activeElement;
     DIALOG.className = large ? 'large' : '';
     document.getElementById('dialog-body').innerHTML = html;
@@ -739,8 +783,9 @@ const App = (() => {
   }
   function close() {
     DIALOG.close();
-    modalReturn = null;
-    if (focusAfter?.isConnected) focusAfter.focus();
+    visiting = null;
+    if (focusAfter?.isConnected) focusAfter.focus({ preventScroll: true });
+    else document.getElementById('overworld')?.focus({ preventScroll: true });
   }
   function modalText(title, body, actions = '') {
     modal(
@@ -755,7 +800,6 @@ const App = (() => {
     );
   }
   function showMap() {
-    modalReturn = 'map';
     modal(
       '<div class="modal-head modal-fullhead"><h2 id="dialog-title">' +
         esc(TOWNS[state.run.region].name) +
@@ -763,40 +807,126 @@ const App = (() => {
         xbtn +
         '</div><div class="full-map-area">' +
         map(state.run, true) +
-        '<p class="legend">Choose a landmark to see its life chapters.</p></div>',
+        '<p class="legend">Choose a landmark to see what you can do there.</p></div>',
       true
     );
   }
-  function showPlace(i) {
+  function showPlace(index) {
     const r = state.run,
-      t = TOWNS[r.region],
-      loc = t.places[i];
-    if (!loc) return;
-    const stops = t.chapters.filter((c) => c.place === i);
+      name = TOWNS[r.region].places[index];
+    if (!name) return;
+    const items = FreeLife.activities(r, index);
     modalText(
-      loc,
-      '<p>' +
-        esc(t.name) +
-        ' · ' +
-        esc(RESEARCH[r.region].city) +
-        '</p><div class="entry"><span class="metadata">Life chapters here</span>' +
-        stops
-          .map(
-            (c) =>
-              '<p><b>' +
-              esc(c.title) +
-              '</b>Age ' +
-              c.age +
-              ' · ' +
-              esc(c.stage) +
-              '</p>'
-          )
-          .join('') +
-        '</div>',
-      modalReturn
-        ? '<div class="actions"><button class="ghost" data-map>Back to map</button></div>'
-        : ''
+      name,
+      `<p>${esc(TOWNS[r.region].name)} · ${esc(RESEARCH[r.region].city)}</p>${items.map((a) => `<p><b>${esc(a.label)}</b> &nbsp;${esc(a.detail)}</p>`).join('')}`,
+      `<div class="actions">${walker ? `<button class="btn" data-walk-place="${index}">Walk here</button>` : ''}<button class="ghost" data-map>Back to atlas</button></div>`
     );
+  }
+  function lookAround() {
+    const r = state.run,
+      layout = WorldGrid.layout(r.region);
+    modalText(
+      'Look around',
+      `<div class="directory-list"><h3>Places</h3>${TOWNS[r.region].places.map((p, i) => `<button class="destination" data-walk-place="${i}">${icon(symbols[r.region][i])}Walk to ${esc(p)}</button>`).join('')}
+    <h3>Neighbours</h3>${layout.npcs.map((n, i) => `<button class="destination" data-walk-npc="${i}">${icon('person')}Talk to ${esc(n.name)}</button>`).join('')}</div>`
+    );
+  }
+  function visit(thing) {
+    if (view !== 'town' || DIALOG.open || state.run.status !== 'active') return;
+    if (thing.type === 'npc') {
+      const neighbour = WorldGrid.layout(state.run.region).npcs[thing.index];
+      if (neighbour)
+        modalText(
+          neighbour.name,
+          `<p class="npc-dialogue">“${esc(neighbour.line)}”</p>`,
+          `<div class="actions"><button data-close class="btn">Back to town</button></div>`
+        );
+      return;
+    }
+    showVisit(thing.index);
+  }
+  function showVisit(index, feedback = '') {
+    const r = state.run,
+      name = TOWNS[r.region].places[index];
+    if (!name || r.status !== 'active') return;
+    visiting = index;
+    const left = FreeLife.remaining(r),
+      local = FreeLife.opportunities(r, index);
+    const activities = FreeLife.activities(r, index)
+      .map(
+        (a) =>
+          `<button class="activity-row" data-activity="${esc(a.id)}" ${left ? '' : 'disabled'}><span><b>${esc(a.label)}</b><small>${esc(a.detail)}</small></span><span class="cost">${esc(a.interest)}<br>1 time</span></button>`
+      )
+      .join('');
+    modal(`<div class="visit-head modal-head"><div><span class="eyebrow">${esc(TOWNS[r.region].name)}</span><h2 id="dialog-title">${esc(name)}</h2></div>${xbtn}</div>
+    <canvas id="place-scene" class="place-scene" width="240" height="112" aria-hidden="true"></canvas>
+    <div class="visit-body">${feedback ? `<p class="visit-feedback" role="status">${icon('check')}${esc(feedback)}</p>` : ''}<div class="visit-subhead"><h3>Spend time here</h3>${timeMeter(r)}</div>
+    ${left ? '' : '<p>Your time is spoken for this year. You can keep exploring or advance the year in town.</p>'}<div class="activity-list">${activities}</div>
+    ${local.length ? `<h3>Optional opportunities</h3>${local.map((o) => `<button class="notice" data-read-offer="${esc(o.id)}"><span><b>${esc(o.title)}</b><small>Read the opportunity</small></span><span aria-hidden="true">›</span></button>`).join('')}` : ''}
+    <button class="ghost leave" data-close>Back to town</button></div>`);
+    DIALOG.classList.add('visit-dialog');
+    WorldArt.drawRoom(document.getElementById('place-scene'), r.region, index);
+  }
+  function opportunity(id, inside = false) {
+    const r = state.run;
+    const o = FreeLife.opportunities(r, inside ? visiting : undefined).find(
+      (x) => x.id === id
+    );
+    if (!o || (inside && visiting !== o.place)) return;
+    const name = TOWNS[r.region].places[o.place];
+    const actions = inside
+      ? `<button class="btn" data-take="${esc(id)}" ${FreeLife.remaining(r) ? '' : 'disabled'}>${esc(o.actionLabel)} · 1 time</button><button class="ghost" data-later="${esc(id)}">Pass this year</button><button class="ghost" data-back-visit>Back to ${esc(name)}</button>`
+      : `<button class="btn" data-walk-place="${o.place}">Walk to ${esc(name)}</button><button class="ghost" data-close>Back to town</button>`;
+    modalText(
+      o.title,
+      `<span class="eyebrow">Optional opportunity · ${esc(name)}</span><p>${esc(o.detail)}</p><div class="case-note"><h3>From the real account</h3><p>${esc(o.evidence)}</p>${sources([[o.sourceName, o.sourceUrl]])}</div>`,
+      `<div class="actions">${actions}</div>`
+    );
+  }
+  function spend(action, id) {
+    if (!DIALOG.open || visiting === null) return;
+    const r = state.run,
+      place = visiting;
+    if (
+      action !== 'activity' &&
+      !FreeLife.opportunities(r, place).some((o) => o.id === id)
+    )
+      return;
+    const before = { ...r.stats };
+    const done =
+      action === 'activity'
+        ? FreeLife.doActivity(r, place, id)
+        : action === 'take'
+          ? FreeLife.take(r, id)
+          : FreeLife.dismiss(r, id);
+    if (!done) return;
+    const gains = Object.keys(statNames)
+      .filter((k) => r.stats[k] > before[k])
+      .map(
+        (k) => '+' + (r.stats[k] - before[k]) + ' ' + statNames[k].toLowerCase()
+      );
+    const message =
+      action === 'later'
+        ? 'You passed on this opportunity for the year.'
+        : r.entries.at(-1).outcome +
+          (gains.length ? ' ' + gains.join(' · ') + '.' : '');
+    save();
+    render();
+    showVisit(place, message);
+    say(message);
+  }
+  function nextYear() {
+    if (DIALOG.open || !FreeLife.advance(state.run)) return;
+    save();
+    render();
+    const r = state.run;
+    if (r.status === 'complete') {
+      document.querySelector('[data-restart]')?.focus({ preventScroll: true });
+      say(`Life complete at age ${deathDisplay(r)}.`);
+    } else {
+      document.querySelector('[data-advance]')?.focus({ preventScroll: true });
+      say(`Age ${r.age}. Four time slots are available.`);
+    }
   }
   function startNew() {
     const old = state.run;
@@ -805,6 +935,7 @@ const App = (() => {
       ...state.archive,
     ].slice(0, 30);
     state.run = LifeEngine.createRun(LifeEngine.drawSeed(), old.number + 1);
+    FreeLife.ensure(state.run);
     guideRegion = null;
     journalNumber = null;
     save();
@@ -814,32 +945,32 @@ const App = (() => {
     window.scrollTo(0, 0);
     say('A new life begins in ' + TOWNS[state.run.region].name);
   }
-  function act(index) {
-    if (!LifeEngine.choose(state.run, index)) return;
-    save();
-    render();
-    const h = document.getElementById('chapter-title');
-    if (h) h.focus({ preventScroll: true });
-    const storyEl = document.querySelector('.story');
-    if (
-      storyEl &&
-      (storyEl.getBoundingClientRect().top < 0 ||
-        storyEl.getBoundingClientRect().top > innerHeight - 60)
-    )
-      storyEl.scrollIntoView({ block: 'start' });
-    say(
-      state.run.status === 'complete'
-        ? 'Life complete at age ' + state.run.age
-        : 'Age ' + state.run.age + '. ' + LifeEngine.current(state.run).title
-    );
-  }
+
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.matches('[data-close]')) return close();
+    if (b.hasAttribute('data-walk-place'))
+      return walkTo(Number(b.dataset.walkPlace));
+    if (b.hasAttribute('data-dir') && e.detail === 0)
+      return walker?.manual(b.dataset.dir);
+    if (b.hasAttribute('data-interact')) return walker?.inspect();
+    if (b.hasAttribute('data-walk-npc')) {
+      if (DIALOG.open) close();
+      return walker?.goNpc(Number(b.dataset.walkNpc));
+    }
+    if (b.hasAttribute('data-advance')) return nextYear();
+    if (b.hasAttribute('data-activity'))
+      return spend('activity', b.dataset.activity);
+    if (b.hasAttribute('data-preview-offer'))
+      return opportunity(b.dataset.previewOffer);
+    if (b.hasAttribute('data-read-offer'))
+      return opportunity(b.dataset.readOffer, true);
+    if (b.hasAttribute('data-take')) return spend('take', b.dataset.take);
+    if (b.hasAttribute('data-later')) return spend('later', b.dataset.later);
+    if (b.hasAttribute('data-back-visit')) return showVisit(visiting);
     if (b.matches('[data-map]')) return showMap();
     if (b.hasAttribute('data-place')) return showPlace(Number(b.dataset.place));
-    if (b.hasAttribute('data-choice')) return act(Number(b.dataset.choice));
     if (b.hasAttribute('data-guide')) {
       guideRegion = b.dataset.guide;
       render();
@@ -871,20 +1002,10 @@ const App = (() => {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (
-      e.repeat ||
-      e.ctrlKey ||
-      e.metaKey ||
-      e.altKey ||
-      e.shiftKey ||
-      DIALOG.open ||
-      view !== 'town'
-    )
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || view !== 'town')
       return;
-    if (/^[1-3]$/.test(e.key)) {
-      e.preventDefault();
-      act(Number(e.key) - 1);
-    }
+    if (DIALOG.open) return;
+    walker?.key(e);
   });
   DIALOG.addEventListener('cancel', (e) => {
     e.preventDefault();
@@ -903,17 +1024,20 @@ const App = (() => {
     }
   });
   window.addEventListener('hashchange', () => {
+    if (DIALOG.open) close();
     render();
     window.scrollTo(0, 0);
   });
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE && e.newValue) {
       state = load();
+      FreeLife.ensure(state.run);
       if (DIALOG.open) close();
       render();
     }
   });
   state = load();
+  FreeLife.ensure(state.run);
   save();
   render();
 })();
