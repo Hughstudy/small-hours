@@ -25,6 +25,10 @@ The project is ready for **Deploy from a branch**, with **main** and **/ (root)*
 - The browser stores the current run and up to 30 previous runs in localStorage under a key scoped to the game path. A fresh run archives the previous one. Clearing site data removes these journals. Different browsers and origins keep separate histories.
 - Deployment requires no build command, API key or server-side process. Source links in the field guide are the only external destinations.
 
+## Story research
+
+The [life templates](LIFE_TEMPLATES.md) trace proposed branches and relocation encounters to published accounts. The [design plan](DESIGN.md) explains how these episodes will fit the playable game. The current prototype uses its earlier fictional scenes.
+
 ## Source layout
 
 | File | Role |
