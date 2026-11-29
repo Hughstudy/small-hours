@@ -1694,3 +1694,243 @@ dialog .story {
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+/* ---- The handheld screen ------------------------------------------------ */
+body.playing main.inner {
+  width: min(1180px, calc(100% - 20px));
+}
+body.playing .footer {
+  display: none;
+}
+.console-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 0 28px;
+}
+.console {
+  --plastic: #1f3a30;
+  --plastic-hi: #2c5444;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 14px 18px 18px;
+  background: linear-gradient(180deg, var(--plastic-hi), var(--plastic));
+  border: 3px solid var(--ink);
+  border-radius: 14px 14px 46px 14px;
+  box-shadow: 6px 6px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  max-width: 100%;
+}
+.console-top {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  color: #e9f3d8;
+  font-family: var(--pixel);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+.console-town {
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+.console-city {
+  opacity: 0.7;
+  flex: 1;
+}
+.console-top .run-tag {
+  background: #10241c;
+  color: #c9f0a8;
+  border-color: #10241c;
+}
+.screen {
+  padding: 12px;
+  background: #10181a;
+  border: 3px solid var(--ink);
+  border-radius: 8px 8px 22px 8px;
+  box-shadow: inset 0 0 0 2px #2a3a3e;
+  line-height: 0;
+}
+.game-canvas {
+  display: block;
+  width: 768px;
+  height: 576px;
+  max-width: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+  outline: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.game-canvas:focus-visible {
+  outline: 3px solid #ffce52;
+  outline-offset: 4px;
+}
+.console-controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.console .pad {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 34px);
+  gap: 0;
+}
+.console .pad button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  background: #2a2a33;
+  color: #9fa3b8;
+  font-size: 0.7rem;
+  line-height: 1;
+  border-radius: 4px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.console .pad button.down,
+.console .pad button:active {
+  background: #15151b;
+  color: #ffce52;
+}
+.pad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.pad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.pad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+.pad-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+.pad-hub {
+  grid-column: 2;
+  grid-row: 2;
+  background: #2a2a33;
+  border-top: 3px solid #2a2a33;
+  border-bottom: 3px solid #2a2a33;
+}
+.console-mid {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.prompt {
+  margin: 0;
+  min-height: 1.4em;
+  color: #e9f3d8;
+  font-family: var(--pixel);
+  font-size: 0.8rem;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.start-key {
+  padding: 5px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #3a3a46;
+  color: #d8dbe8;
+  font-family: var(--pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.start-key.down,
+.start-key:active {
+  background: #22222a;
+}
+.ab {
+  display: flex;
+  gap: 14px;
+  transform: rotate(-18deg);
+  padding: 6px 4px;
+}
+.ab button {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  font-family: var(--pixel);
+  font-size: 0.95rem;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.key-a {
+  background: #ffce52;
+  margin-top: -14px;
+}
+.key-b {
+  background: #ef8a6a;
+  margin-top: 10px;
+}
+.ab button.down,
+.ab button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.keys {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+.keys kbd {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+@media (max-width: 700px) {
+  .console {
+    padding: 10px 8px 14px;
+    border-radius: 12px 12px 30px 12px;
+  }
+  .screen {
+    padding: 6px;
+  }
+  .console-controls {
+    gap: 8px;
+  }
+  .console .pad {
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+  }
+  .console .pad button {
+    width: 40px;
+    height: 40px;
+  }
+  .ab {
+    gap: 8px;
+    transform: rotate(-14deg);
+  }
+  .ab button {
+    width: 48px;
+    height: 48px;
+  }
+  .start-key {
+    padding: 5px 10px;
+  }
+  .keys {
+    display: none;
+  }
+}

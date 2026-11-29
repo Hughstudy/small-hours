@@ -1365,8 +1365,10 @@ globalThis.FreeLife = (() => {
     const L = run.life;
     if (!effects) return;
     if (effects.busy) L.busy.push(fill(run, effects.busy, item));
-    if (effects.partner === 'start')
+    if (effects.partner === 'start') {
       L.partner = { name: item.name, since: run.age, bond: 45, married: false };
+      if (item.npc) L.partner.npc = item.npc;
+    }
     if (effects.partner === 'end') {
       const was = L.partner;
       L.partner = null;
@@ -1531,8 +1533,11 @@ globalThis.FreeLife = (() => {
       const spots = places(run).filter((place) =>
         ['eatery', 'leisure', 'park', 'community', 'market'].includes(place.kind)
       );
+      // When the town knows its people, the someone is one of them.
+      const local = hooks.partner ? hooks.partner(run, random) : null;
       return add('meet-someone', {
-        name: names[Math.floor(random() * names.length)],
+        name: local ? local.name : names[Math.floor(random() * names.length)],
+        npc: local ? local.id : undefined,
         place: spots[Math.floor(random() * spots.length)].name,
       });
     }
@@ -2032,6 +2037,43 @@ globalThis.FreeLife = (() => {
     return { past, now: { age: run.age, text: role(run), state: 'now' }, ahead };
   }
 
+  // A scene from the town's stories: its effects, an optional slot of time,
+  // and a journal entry. Returns false when the time or money is not there.
+  function story(run, eff = {}) {
+    ensure(run);
+    if (run.status !== 'active') return false;
+    const L = run.life,
+      before = L.money;
+    if (eff.slot) {
+      if (remaining(run) <= 0) return false;
+      run.free.spent++;
+    }
+    if (eff.money < 0 && L.money < -eff.money) return false;
+    const tally = applyFx(L, eff.fx || {});
+    if (eff.money) L.money += eff.money;
+    if (eff.effort && L.edu.programme) L.edu.effort += eff.effort;
+    if (eff.merit && L.job) L.job.merit += eff.merit;
+    if (eff.partner === 'start' && !L.partner) {
+      L.partner = { name: eff.name || 'your partner', since: run.age, bond: 55, married: false };
+      if (eff.npc) L.partner.npc = eff.npc;
+      L.seen['meet-someone'] = run.age;
+    }
+    if (eff.bond && L.partner) L.partner.bond = clamp(L.partner.bond + eff.bond, 0, 100);
+    L.last = { fx: tally, money: L.money - before, text: eff.outcome || '' };
+    if (eff.title)
+      run.entries.push({
+        kind: 'story',
+        storyId: eff.id,
+        age: run.age,
+        title: eff.title,
+        label: eff.label || '',
+        outcome: eff.outcome || '',
+      });
+    return true;
+  }
+  // Other modules can offer the people of the town to the simulation.
+  const hooks = { partner: null };
+
   // The first conversation of a year is worth a little. Talking stays free.
   function chat(run) {
     if (run.status !== 'active' || run.age < 1) return null;
@@ -2079,6 +2121,8 @@ globalThis.FreeLife = (() => {
     report,
     clearReport,
     lastChange,
+    story,
+    hooks,
     money: cash,
   };
 })();

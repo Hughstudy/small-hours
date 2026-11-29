@@ -1,4 +1,12 @@
-# Map artwork
+# Artwork
+
+## The 8-bit town
+
+Everything on the game screen is original and drawn in code. `pixel-art.js` paints 16 by 16 pixel tiles, buildings, furniture and people in a limited palette with dark outlines, and `pixel-font.js` holds a nine-row bitmap font. Each region has its own buildings: grey tiled roofs with upturned eaves and whitewashed walls in Willow Quay, pastel plaster with flat roofs and water tanks in Mula Ward, steep red-brown roofs, dormers and half-timbering in Alderbrook, and brick row houses with slate roofs and cornices in Rivermill. Grass, leaves and weather change with each region's seasons. People are 16 by 16 pixel figures built from a head, hair, body and colours, with an outline added around the silhouette.
+
+The game takes conventions from the genre of top-down handheld town RPGs: tile-by-tile movement, doors that fade into rooms, a text box at the bottom, a yes-or-no box on the right and a START menu. It copies no particular game's art, characters, maps or text.
+
+## Map artwork
 
 The four maps were generated with the built-in ImageGen tool. Each depicts a fictional neighbourhood. The named places in the field guide supplied local architectural and transit references.
 

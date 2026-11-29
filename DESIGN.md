@@ -2,7 +2,7 @@
 
 ## Playable neighbourhood
 
-The first milestone is playable across four towns. Each has a walkable street map larger than the screen, twelve places with interiors, neighbours and a town atlas. Use arrows or WASD, the on-screen pad, or tap to walk. Press **E** beside a neighbour or at a doorway. **Around town** also takes the player to a place. A caregiver accompanies the youngest characters.
+Each life is played in its own small 8-bit town, generated from the run's seed in the style of one of four settings. Movement is tile by tile, as in the handheld town RPGs the game borrows its conventions from. Doors fade into rooms, people speak in a text box, and a START menu holds the character, the people they know, the life path, a town map and the journal. Use arrows or WASD, the on-screen pad, or tap to walk. Press **A** (Z, E or Enter) to talk, read or enter. A caregiver carries the youngest characters.
 
 Places open by age. A newborn is carried to the home, the market, the clinic and the park. Kindergarten opens the school building, the workshop welcomes visitors from six, and the offices and the college wait for the teenage years.
 
@@ -39,7 +39,7 @@ For a child’s perspective, the Pune school-return template draws on a separate
 | A child | During adulthood the player may choose parenthood. Caring for a child competes for time and savings. Record birth town, parentage, age, household and a fresh learning profile. The child’s birthplace reflects the family’s residence. In the proposed family milestone, a single simulated parent passes on their recorded nationality as an explicit simplification. |
 | Taking over | After a birth the player can stay with the parent or switch to the child. On the parent’s death, offer each living child or a fresh founder. A child who is already ten starts at ten with an age-appropriate history. If control passes early, the parent continues as a resident. A completed handoff is permanent. |
 | Family legacy | The child can carry one lesson the parent actually taught, one keepsake and connections they share. Give the child their own abilities and interests. A household asset has one owner or shared pool, so changing the active character cannot duplicate savings. |
-| Roguelike variation | Each run varies starting circumstances, neighbours, offers, setbacks and encounters. Confirmed decisions persist. The family journal keeps moves, memories and relationships across generations. Starting a fresh founder archives the previous story and begins a new independent draw. |
+| Roguelike variation | Each run already varies its starting circumstances, its town plan, its cast, their traits, habits and households, who fills each story role and what happens to them. Still to come: confirmed decisions that persist across generations, and a family journal that keeps moves, memories and relationships across them. Starting a fresh founder archives the previous story and begins a new independent draw. |
 
 ## What real data controls
 
@@ -51,7 +51,7 @@ Use an imagined contemporary period across generations. Ages and family relation
 
 ## Build order
 
-1. **Playable neighbourhood. Completed.** Walk to any of twelve local places, speak to neighbours, choose age-appropriate activities, take or pass on a documented opportunity, and advance each year through death. The town atlas and compatible earlier journals are available.
+1. **Playable neighbourhood. Completed.** Since rebuilt as a generated 8-bit town with walk-in rooms, a cast that ages and dies by the life table, friendships and memories, storylet arcs, festivals and an epitaph. Walk to any of twelve local places, speak to neighbours, choose age-appropriate activities, take or pass on a documented opportunity, and advance each year through death. The town atlas and compatible earlier journals are available.
 2. **Education and relocation. Education completed.** Each setting has its school system, exams, vocational and academic routes, adult second-chance courses, jobs with requirements, savings, a partner and children. Still to do: one India-to-Freiburg opportunity end to end, identifying Kerala as the origin of the documented case and the game town as a geographic adaptation. Include the first shifts and an ordinary encounter after work. Verify that accepting once charges the correct amount, changes the next events and survives a reload. Verify that declining preserves the character’s local path.
 3. **A second generation.** Children are born and grow up beside the player. Add a shared family timeline, a taught lesson, and both immediate and later handoffs. Verify the child’s age, assets and relationships after a handoff or reload. A character who dies without a living child can always begin a fresh run.
 4. **Relocation across the four towns.** Extend the existing local encounters with cross-town offers, careers, family scenes and settlement experiences. Test each town as an origin and a destination, migrating existing saves and running multiple generations on GitHub Pages.

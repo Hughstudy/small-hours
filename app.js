@@ -63,55 +63,18 @@ const App = (() => {
         })[c]
     );
   const fmt = (n) => Number(n).toLocaleString('en-US');
-  const attrMeta = {
-    health: { icon: 'pulse', color: '#d98c7a' },
-    smarts: { icon: 'bulb', color: '#8fb4d6' },
-    skill: { icon: 'tool', color: '#c9a15f' },
-    social: { icon: 'family', color: '#9cc487' },
-    mood: { icon: 'smile', color: '#eec65b' },
-  };
-  const kindIcons = {
-    home: 'home',
-    school: 'school',
-    work: 'tool',
-    community: 'family',
-    eatery: 'bowl',
-    market: 'basket',
-    mall: 'bag',
-    clinic: 'cross',
-    park: 'tree',
-    office: 'office',
-    college: 'cap',
-    leisure: 'note',
-  };
-  const noteIcons = {
-    school: 'school',
-    work: 'work',
-    money: 'coin',
-    home: 'home',
-    health: 'pulse',
-    course: 'route',
-    rest: 'sun',
-  };
   const navs = [
     ['town', 'map', 'Town'],
     ['journal', 'book', 'Life journal'],
     ['guide', 'guide', 'Field guide'],
   ];
-  const nationality = {
-    in: 'Indian',
-    cn: 'Chinese',
-    eu: 'German',
-    us: 'American',
-  };
   let state,
     saved = true,
     guideRegion,
     journalNumber,
     view,
     focusAfter = null,
-    walker = null,
-    visiting = null;
+    game = null;
 
   function validRun(r) {
     return (
@@ -171,7 +134,6 @@ const App = (() => {
     else render();
   }
   const placesOf = (region) => LifeCourse.places(region);
-  const placeName = (r, index) => placesOf(r.region)[index]?.name || '';
   function runTag(r) {
     return (
       '<span class="metadata run-tag">Life ' +
@@ -186,239 +148,6 @@ const App = (() => {
       '</h1></div>' +
       runTag(r) +
       '</div>'
-    );
-  }
-  function map(r) {
-    const id = r.region,
-      t = TOWNS[id];
-    return (
-      '<section class="map" aria-label="Town illustration"><img src="./assets/map-' +
-      id +
-      '.webp" alt="Illustrated isometric view of ' +
-      esc(t.name) +
-      ', inspired by ' +
-      esc(RESEARCH[id].city) +
-      '"><div class="map-foot"><div><h2>' +
-      esc(t.name) +
-      '</h2><p>' +
-      icon('pin') +
-      esc(RESEARCH[id].city) +
-      ' · ' +
-      esc(RESEARCH[id].region) +
-      '</p></div></div></section>'
-    );
-  }
-  function portrait(r) {
-    const canvas = document.getElementById('avatar');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const rand = LifeEngine.generator(r.portrait),
-      pick = (a) => a[Math.floor(rand() * a.length)];
-    const skin = pick([
-        '#edb48c',
-        '#bf875e',
-        '#e2a87c',
-        '#a26c4e',
-        '#e5c2a0',
-        '#c88d65',
-      ]),
-      hair =
-        r.age >= 70
-          ? '#c4c1a5'
-          : pick(['#433c31', '#544435', '#332f28', '#65533e']),
-      shirt = pick(['#cf875c', '#87a992', '#8da7be', '#daa85e']);
-    const c = {
-      '.': '#506859',
-      s: skin,
-      h: hair,
-      d: '#3d3b30',
-      j: shirt,
-      l: '#f2dfb7',
-      k: '#8c9e80',
-      t: '#dab695',
-    };
-    const infant = [
-      '...............',
-      '...............',
-      '.....hhhhh.....',
-      '....hhshhhh....',
-      '....sssssss....',
-      '....sdssds.....',
-      '.....ssss......',
-      '....llllllk....',
-      '...lljlljjlk...',
-      '...llljjjllk...',
-      '...lllljlllk...',
-      '....klllllk....',
-      '.....kkkkk.....',
-      '...............',
-      '...............',
-    ];
-    const adult = [
-      '...............',
-      '.....hhhhh.....',
-      '....hhhhhhh....',
-      '...hhhhhhhhh...',
-      '...hhhsssshh...',
-      '....ssdssds....',
-      '....sssssss....',
-      '.....sssss.....',
-      '......sss......',
-      '....jjsssj.....',
-      '...jjjlljjjj...',
-      '..jjjjlljjjjj..',
-      '..jjjjlljjjjj..',
-      '..ssjjlljjjss..',
-      '...............',
-    ];
-    const rows = r.age < 3 ? infant : adult;
-    canvas.width = 15;
-    canvas.height = 15;
-    rows.forEach((row, y) =>
-      [...row].forEach((pixel, x) => {
-        ctx.fillStyle = c[pixel];
-        ctx.fillRect(x, y, 1, 1);
-      })
-    );
-  }
-
-  // Small coloured tags for what a choice changes.
-  function chips(fx, money, r) {
-    const names = LifeCourse.attrNames;
-    const parts = LifeCourse.attrs
-      .filter((attr) => fx && fx[attr])
-      .map(
-        (attr) =>
-          '<span class="chip ' +
-          (fx[attr] > 0 ? 'up' : 'down') +
-          '">' +
-          (fx[attr] > 0 ? '+' : '−') +
-          Math.abs(fx[attr]) +
-          ' ' +
-          names[attr] +
-          '</span>'
-      );
-    if (money)
-      parts.push(
-        '<span class="chip ' +
-          (money > 0 ? 'up' : 'down') +
-          '">' +
-          (money > 0 ? '+' : '') +
-          esc(FreeLife.money(r, money)) +
-          '</span>'
-      );
-    return parts.length ? '<span class="chips">' + parts.join('') + '</span>' : '';
-  }
-
-  function sheet(r) {
-    const info = FreeLife.sheet(r);
-    const names = LifeCourse.attrNames;
-    const uses = {
-      health: 'Illness, recovery and how long a late life lasts',
-      smarts: 'Exam results, study places and office work',
-      skill: 'Trades, kitchens, repairs and a business of your own',
-      social: 'Friends, partners, service jobs and help in a crisis',
-      mood: 'Burnout, exam nerves and health',
-    };
-    const meters = LifeCourse.attrs
-      .map(
-        (k) =>
-          '<div title="' +
-          uses[k] +
-          '" style="--c:' +
-          attrMeta[k].color +
-          ';--w:' +
-          info.attrs[k] +
-          '%"><div class="attr-a"><span>' +
-          icon(attrMeta[k].icon) +
-          names[k] +
-          '</span><b>' +
-          info.attrs[k] +
-          '</b></div><div class="meter" aria-hidden="true"><i></i></div></div>'
-      )
-      .join('');
-    const facts = [
-      ['Nationality', nationality[r.region]],
-      ['Family wealth', r.wealth.label],
-      ...info.facts,
-    ];
-    if (r.route) facts.push(['Earlier path', r.route]);
-    const interests = Object.entries(r.free?.interests || {}).sort(
-      (a, b) => b[1] - a[1]
-    );
-    const practice = interests.length
-      ? '<details class="practice"><summary>Interests developed</summary><dl class="facts">' +
-        interests
-          .map(
-            ([key, count]) =>
-              '<div><dt class="interest-fact">' +
-              esc(key) +
-              '</dt><dd>' +
-              esc(count) +
-              '</dd></div>'
-          )
-          .join('') +
-        '</dl></details>'
-      : '';
-    const course = FreeLife.course(r);
-    const step = (item) =>
-      '<li class="' +
-      item.state +
-      '"><i></i><span class="course-age">' +
-      esc(item.age) +
-      '</span><span>' +
-      esc(item.text) +
-      '</span></li>';
-    const earlier = course.past.slice(0, -4).length;
-    const path =
-      (earlier
-        ? '<li class="past more"><i></i><span class="course-age"></span><span>' +
-          earlier +
-          ' earlier milestones in the journal</span></li>'
-        : '') +
-      course.past.slice(-4).map(step).join('') +
-      (r.status === 'active' ? step(course.now) : '') +
-      (r.status === 'active' ? course.ahead.map(step).join('') : '');
-    return (
-      '<aside class="right" aria-label="Character and life course"><section class="card side-pad"><div class="side-title eyebrow">' +
-      icon('person') +
-      ' Character sheet</div><div class="identity"><canvas class="portrait" id="avatar" aria-label="Pixel portrait of your character"></canvas><div><h2>' +
-      esc(r.name) +
-      '</h2><p>' +
-      esc(
-        r.status === 'complete'
-          ? 'Age ' + deathDisplay(r)
-          : r.age === 0
-            ? info.role
-            : info.role + ' · Age ' + r.age
-      ) +
-      '</p></div></div><dl class="facts">' +
-      facts
-        .map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>')
-        .join('') +
-      '</dl></section><section class="card side-pad"><div class="side-title eyebrow">' +
-      icon('sprout') +
-      ' Capabilities</div><div class="attr-list">' +
-      meters +
-      '</div><div class="money-line"><span>' +
-      icon('coin') +
-      esc(info.moneyLabel) +
-      '</span><b>' +
-      esc(info.moneyText) +
-      '</b></div><details class="practice"><summary>What these change</summary><dl class="uses">' +
-      LifeCourse.attrs
-        .map((k) => '<div><dt>' + names[k] + '</dt><dd>' + uses[k] + '.</dd></div>')
-        .join('') +
-      '</dl></details>' +
-      practice +
-      '</section><section class="card side-pad"><div class="side-title eyebrow">' +
-      icon('route') +
-      ' Life course · ' +
-      esc(RESEARCH[r.region].region) +
-      '</div><ol class="path course">' +
-      path +
-      '</ol></section></aside>'
     );
   }
   function deathDisplay(r) {
@@ -480,149 +209,6 @@ const App = (() => {
         '.'
       : '';
     return first + second;
-  }
-  function memorial(r) {
-    const prev = r.entries.at(-1);
-    const recap = prev
-      ? '<div class="recap"><strong>Last memory</strong> ' +
-        esc(prev.outcome) +
-        '</div>'
-      : '';
-    return (
-      '<article class="story"><div class="story-inner"><div class="story-meta"><span class="eyebrow story-stage">' +
-      icon('leaf') +
-      ' Life complete</span><span class="age">Age ' +
-      deathDisplay(r) +
-      '</span></div><h2>Remembering ' +
-      esc(r.name) +
-      '</h2><p class="story-body">' +
-      esc(ending(r)) +
-      '</p>' +
-      recap +
-      '<div class="actions"><button class="primary" data-restart>Begin another life</button><button class="choice" data-journal>Read this life’s journal</button></div></div></article>'
-    );
-  }
-  function overworld(r) {
-    const arrows = { up: '▲', left: '◀', down: '▼', right: '▶' };
-    const pad = Object.entries(arrows)
-      .map(
-        ([dir, arrow]) =>
-          '<button type="button" data-dir="' +
-          dir +
-          '" aria-label="Walk ' +
-          dir +
-          '">' +
-          arrow +
-          '</button>'
-      )
-      .join('');
-    return `<section class="world-panel" aria-label="Playable town">
-      <div class="world-top"><span class="world-label">${icon('map')} Town streets</span>
-      <button class="atlas-toggle" data-map>${icon('map')} Town atlas</button></div>
-      <div class="world-screen"><canvas id="overworld" class="world-canvas" width="416" height="256"
-        tabindex="0" aria-label="Walk around ${esc(TOWNS[r.region].name)}. Use arrow keys or WASD to move, E to interact."
-        aria-describedby="walking-help">Use the Around town buttons to walk to a place.</canvas></div>
-      <div class="world-controls"><div class="pad" aria-label="Directional controls">${pad}</div>
-      <button class="action-key" data-interact><kbd>E</kbd><span id="interaction-label">Look around</span></button>
-      <span class="key-hint" id="walking-help">Arrow keys or WASD to move<br>Tap a place to walk there</span></div>
-      <p class="world-feedback" id="street-message" role="status" hidden></p></section>`;
-  }
-  function timeBlocks(r) {
-    const fixed = FreeLife.fixed(r),
-      free = FreeLife.remaining(r);
-    const blocks = [];
-    for (const item of fixed)
-      for (let n = 0; n < item.slots; n++)
-        blocks.push(`<i class="fixed ${esc(item.kind)}" title="${esc(item.label)}"></i>`);
-    const used = FreeLife.commitments - blocks.length - free;
-    for (let n = 0; n < used; n++) blocks.push('<i class="used" title="Spent"></i>');
-    for (let n = 0; n < free; n++) blocks.push('<i class="full" title="Free"></i>');
-    return { fixed, free, html: blocks.join('') };
-  }
-  function timeMeter(r) {
-    const t = timeBlocks(r);
-    return `<span class="time-meter" aria-label="${t.free} of 4 time slots free"><span aria-hidden="true" class="time-blocks">${t.html}</span> ${t.free} free</span>`;
-  }
-  function yearBar(r) {
-    const t = timeBlocks(r),
-      waiting = FreeLife.pending(r);
-    const note = t.fixed.length
-      ? t.fixed.map((item) => esc(item.label) + (item.slots > 1 ? ' ×' + item.slots : '')).join(' · ')
-      : 'Nothing fixed this year';
-    return `<section class="year-bar" aria-label="This year"><div class="year-age">${icon('sun')}<strong>Age ${r.age}</strong></div>
-    <div class="year-time">${timeMeter(r)}<small>${note}</small></div>
-    <button class="primary advance" data-advance>${waiting ? 'Decide first' : 'Advance year'} <span aria-hidden="true">→</span></button></section>`;
-  }
-  // Last year's report stays on the page until the next one replaces it.
-  function yearCard(r) {
-    const report = FreeLife.report(r);
-    if (!report || report.born) return '';
-    const change = chips(report.deltas, report.money, r);
-    if (!report.notes.length && !change) return '';
-    const lines = report.notes
-      .map(
-        (n) => `<li>${icon(noteIcons[n.k] || 'sun')}<span>${esc(n.t)}</span></li>`
-      )
-      .join('');
-    return `<details class="year-card${lines ? '' : ' plain'}"><summary><span class="eyebrow">Last year</span>${change || '<span class="quiet">No change</span>'}</summary>${lines ? `<ul class="report-list">${lines}</ul>` : ''}</details>`;
-  }
-  function decisionBanner(r) {
-    const waiting = FreeLife.pending(r);
-    if (!waiting) return '';
-    return `<section class="decision-banner" aria-label="Decision waiting">${icon('route')}<div><span class="eyebrow">${waiting.kind === 'event' ? 'This year' : 'A crossroads'}</span><b>${esc(waiting.title)}</b></div><button class="btn" data-decide>Decide</button></section>`;
-  }
-  function badge(r, place) {
-    const L = r.life;
-    const p = L.edu.programme && LifeCourse.programme(r.region, L.edu.programme);
-    const job = L.job
-      ? L.job.id === 'own'
-        ? LifeCourse.business
-        : LifeCourse.jobs.find((j) => j.id === L.job.id)
-      : null;
-    if (place.kind === 'home') return 'Home';
-    if (p && p.place === place.kind) return 'Your course';
-    if (job && job.place === place.kind) return 'Your work';
-    return '';
-  }
-  function aroundTown(r) {
-    const offers = FreeLife.opportunities(r),
-      places = FreeLife.places(r);
-    const cells = places
-      .map((place) => {
-        const tag = place.open ? badge(r, place) : 'From ' + place.from;
-        return `<button data-walk-place="${place.index}" class="destination${place.open ? '' : ' closed'}" aria-label="Walk to ${esc(place.name)}${place.open ? '' : ', opens at age ' + place.from}">${icon(place.open ? kindIcons[place.kind] : 'lock')}<span class="dest-name">${esc(place.name)}${tag ? `<small>${esc(tag)}</small>` : ''}</span><span aria-hidden="true">→</span></button>`;
-      })
-      .join('');
-    const intro =
-      r.age < 3
-        ? 'A caregiver carries you around town. Walking and talking are free.'
-        : 'Walk and talk freely. An activity uses one free time slot. Time you leave free becomes rest.';
-    return `<section class="town-directory card"><h2>Around town</h2><p>${intro}</p>
-    <div class="destination-grid">${cells}</div>
-    ${offers.length ? `<div class="noticeboard"><h3>Optional opportunities</h3>${offers.map((o) => `<button class="notice" data-preview-offer="${esc(o.id)}"><span><b>${esc(o.title)}</b><small>${esc(placeName(r, o.place))}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}</section>`;
-  }
-  function town(r) {
-    const active = r.status === 'active';
-    return `<div class="mast"><div class="mast-main"><h1>${esc(TOWNS[r.region].name)}</h1>
-    <span class="metadata town-locality">${esc(RESEARCH[r.region].city)}</span></div>${runTag(r)}</div>
-    <div class="board"><div class="left">${active ? yearBar(r) + decisionBanner(r) + yearCard(r) + overworld(r) + aroundTown(r) : memorial(r) + map(r)}</div>${sheet(r)}</div>`;
-  }
-  function streetMessage(text) {
-    const message = document.getElementById('street-message');
-    if (message) {
-      message.hidden = !text;
-      message.textContent = text;
-    }
-  }
-  function walkTo(index) {
-    if (!walker) return;
-    if (DIALOG.open) close();
-    if (walker.goPlace(index)) {
-      streetMessage('');
-      const canvas = document.getElementById('overworld');
-      canvas.focus({ preventScroll: true });
-      canvas.scrollIntoView({ block: 'nearest' });
-    }
   }
   function sources(s) {
     return (
@@ -856,7 +442,7 @@ const App = (() => {
         ? '<div class="entry"><span class="metadata">Age ' +
           deathDisplay(sel) +
           '</span><b>End of life</b><p>' +
-          esc(ending(sel)) +
+          esc(sel.folk && globalThis.Townsfolk ? Townsfolk.epitaph(sel).join(' ') : ending(sel)) +
           '</p></div>'
         : '';
     return (
@@ -895,11 +481,31 @@ const App = (() => {
       '<p class="archive-desc">The latest 30 earlier lives are kept here.</p></aside></div>'
     );
   }
+  // The town view is a handheld screen: the canvas, a pad and three buttons.
+  function town(r) {
+    const arrows = { up: '▲', left: '◀', right: '▶', down: '▼' };
+    const pad = Object.entries(arrows)
+      .map(([dir, arrow]) => `<button type="button" class="pad-${dir}" data-pad="${dir}" aria-label="Walk ${dir}">${arrow}</button>`)
+      .join('');
+    return `<div class="console-wrap"><section class="console" aria-label="Game screen for ${esc(TOWNS[r.region].name)}">
+      <div class="console-top"><span class="console-town">${esc(TOWNS[r.region].name)}</span><span class="console-city">${esc(RESEARCH[r.region].city)}</span>${runTag(r)}</div>
+      <div class="screen"><canvas id="game" class="game-canvas" width="256" height="192" tabindex="0"
+        aria-label="Small Hours. Arrow keys or WASD walk, hold Shift to run. Z, E or Enter talks and confirms. X goes back. Escape or M opens the menu."
+        aria-describedby="game-prompt">Small Hours needs a browser with canvas support.</canvas></div>
+      <div class="console-controls">
+        <div class="pad" role="group" aria-label="Direction pad">${pad}<span class="pad-hub" aria-hidden="true"></span></div>
+        <div class="console-mid"><p class="prompt" id="game-prompt" aria-live="off">&nbsp;</p>
+          <button type="button" class="start-key" data-button="START" aria-label="Menu">START</button></div>
+        <div class="ab" role="group" aria-label="Buttons"><button type="button" class="key-b" data-button="B" aria-label="B: back or menu">B</button><button type="button" class="key-a" data-button="A" aria-label="A: talk or confirm">A</button></div>
+      </div></section>
+      <p class="keys"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd> walk · hold <kbd>Shift</kbd> or <kbd>X</kbd> to run · <kbd>Z</kbd>/<kbd>E</kbd>/<kbd>Enter</kbd> talk and confirm · <kbd>X</kbd> back · <kbd>Esc</kbd>/<kbd>M</kbd> menu · tap the screen to walk</p></div>`;
+  }
   function render() {
-    walker?.dispose();
-    walker = null;
+    game?.dispose();
+    game = null;
     const page = location.hash.slice(1);
     view = navs.some((x) => x[0] === page) ? page : 'town';
+    document.body.classList.toggle('playing', view === 'town');
     document.getElementById('navigation').innerHTML = navs
       .map(
         ([id, sym, label]) =>
@@ -915,34 +521,74 @@ const App = (() => {
       .join('');
     document.getElementById('new-life').innerHTML = icon('dice') + ' New life';
     ROOT.innerHTML = { guide, journal, town }[view](state.run);
-    if (view === 'town') {
-      portrait(state.run);
-      if (state.run.status === 'active')
-        walker = TownWalk.mount({
-          canvas: document.getElementById('overworld'),
-          run: state.run,
-          lookAround,
-          placeName: (index) => placeName(state.run, index),
-          savePosition(position) {
-            state.run.walk = position;
-            streetMessage('');
-            save();
-          },
-          updatePrompt(label) {
-            document.getElementById('interaction-label').textContent = label;
-          },
-          visit,
-          say: streetMessage,
-        });
-    }
+    if (view === 'town') mountGame();
     saveStatus();
   }
+  function mountGame() {
+    const canvas = document.getElementById('game');
+    if (!canvas) return;
+    game = Game.mount({
+      canvas,
+      run: state.run,
+      settings,
+      save,
+      announce: say,
+      prompt(label) {
+        const el = document.getElementById('game-prompt');
+        if (el) el.textContent = label ? 'A: ' + label : ' ';
+      },
+      openJournal() {
+        journalNumber = state.run.number;
+        go('journal');
+      },
+      openGuide() {
+        go('guide');
+      },
+      newLife(now) {
+        if (now || state.run.status === 'complete') startNew();
+        else startNew();
+      },
+      onEnd() {
+        save();
+        say(`Life complete at age ${deathDisplay(state.run)}.`);
+        render();
+      },
+      ending,
+      deathAge: deathDisplay,
+    });
+    fitScreen();
+    canvas.focus({ preventScroll: true });
+    const report = FreeLife.report(state.run);
+    if (state.run.status === 'active' && report?.major && !report.seen) game.intro(report);
+    else if (state.run.status === 'active' && FreeLife.pending(state.run)) game.decisions();
+  }
+  // Scale the 256 x 192 screen by whole pixels when there is room.
+  function fitScreen() {
+    const canvas = document.getElementById('game');
+    if (!canvas) return;
+    const narrow = window.innerWidth < 700;
+    const maxW = Math.min(document.documentElement.clientWidth - (narrow ? 36 : 90), 1040);
+    const maxH = window.innerHeight - (narrow ? 300 : 250);
+    const fit = Math.min(maxW / 256, Math.max(1, maxH) / 192);
+    const scale = fit >= 2 ? Math.floor(fit) : Math.max(1, Math.min(maxW / 256, fit));
+    canvas.style.width = Math.floor(256 * scale) + 'px';
+    canvas.style.height = Math.floor(192 * scale) + 'px';
+  }
+  window.addEventListener('resize', fitScreen);
+  const SETTINGS = 'small-hours-settings-v1';
+  let settings = (() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(SETTINGS));
+      if (s && typeof s === 'object') return { textSpeed: Number(s.textSpeed) || 1.5 };
+    } catch {}
+    return { textSpeed: 1.5 };
+  })();
   const xbtn =
     '<button data-close class="close" aria-label="Close dialog">' +
     icon('close') +
     '</button>';
   function modal(html, large = false) {
-    walker?.stop();
+    game?.stop();
     if (!DIALOG.open) focusAfter = document.activeElement;
     DIALOG.className = large ? 'large' : '';
     document.getElementById('dialog-body').innerHTML = html;
@@ -955,9 +601,8 @@ const App = (() => {
   }
   function close() {
     DIALOG.close();
-    visiting = null;
     if (focusAfter?.isConnected) focusAfter.focus({ preventScroll: true });
-    else document.getElementById('overworld')?.focus({ preventScroll: true });
+    else document.getElementById('game')?.focus({ preventScroll: true });
   }
   function modalText(title, body, actions = '') {
     modal(
@@ -971,306 +616,6 @@ const App = (() => {
         '</div>'
     );
   }
-  function showMap() {
-    const r = state.run,
-      layout = WorldGrid.layout(r.region),
-      places = FreeLife.places(r);
-    const pins = places
-      .map((place) => {
-        const b = layout.buildings.find((item) => item.place === place.index);
-        return `<button class="pin${place.open ? '' : ' closed'}" data-walk-place="${place.index}" style="left:${(((b.x + b.w / 2) / layout.width) * 100).toFixed(2)}%;top:${(((b.y + 0.4) / layout.height) * 100).toFixed(2)}%" aria-label="${esc(place.name)}${place.open ? '' : ', opens at age ' + place.from}">${icon(place.open ? kindIcons[place.kind] : 'lock')}<span class="pin-label">${esc(place.name)}</span></button>`;
-      })
-      .join('');
-    modal(
-      '<div class="modal-head modal-fullhead"><h2 id="dialog-title">' +
-        esc(TOWNS[r.region].name) +
-        '</h2>' +
-        xbtn +
-        '</div><div class="full-map-area"><div class="atlas"><canvas id="atlas-canvas" class="atlas-canvas" aria-hidden="true"></canvas>' +
-        pins +
-        '</div><p class="legend">Choose a place to walk there. Places with a lock open as you grow older.</p></div>',
-      true
-    );
-    WorldArt.draw(document.getElementById('atlas-canvas'), {
-      layout,
-      region: r.region,
-      age: r.age,
-      portrait: r.portrait,
-      position: walker?.position() || layout.start,
-      overview: true,
-      time: 0,
-    });
-  }
-  function lookAround() {
-    const r = state.run,
-      layout = WorldGrid.layout(r.region);
-    modalText(
-      'Look around',
-      `<div class="directory-list"><h3>Places</h3>${FreeLife.places(r)
-        .map(
-          (p) =>
-            `<button class="destination${p.open ? '' : ' closed'}" data-walk-place="${p.index}">${icon(p.open ? kindIcons[p.kind] : 'lock')}Walk to ${esc(p.name)}</button>`
-        )
-        .join('')}
-    <h3>Neighbours</h3>${layout.npcs.map((n, i) => `<button class="destination" data-walk-npc="${i}">${icon('person')}Talk to ${esc(n.name)}</button>`).join('')}</div>`
-    );
-  }
-  function visit(thing) {
-    if (view !== 'town' || DIALOG.open || state.run.status !== 'active') return;
-    if (thing.type === 'npc') {
-      const neighbour = WorldGrid.layout(state.run.region).npcs[thing.index];
-      if (neighbour) {
-        const gained = FreeLife.chat(state.run);
-        if (gained) {
-          save();
-          render();
-        }
-        modalText(
-          neighbour.name,
-          `<p class="npc-dialogue">“${esc(state.run.age < 13 && neighbour.young ? neighbour.young : neighbour.line)}”</p>${gained ? `<p class="chat-gain">${chips(gained, 0, state.run)} The first chat of the year.</p>` : ''}`,
-          `<div class="actions"><button data-close class="btn">Back to town</button></div>`
-        );
-      }
-      return;
-    }
-    showVisit(thing.index);
-  }
-  function gainLine(a, r) {
-    const bits = [chips(a.gain, 0, r)];
-    if (a.bond && r.life.partner) bits.push('<span class="chips"><span class="chip up">Closer to ' + esc(r.life.partner.name) + '</span></span>');
-    if (a.study && r.life.edu.programme) bits.push('<span class="chips"><span class="chip up">Exam preparation</span></span>');
-    if (a.merit) bits.push('<span class="chips"><span class="chip up">Towards promotion</span></span>');
-    return bits.join('');
-  }
-  function showVisit(index, feedback = null) {
-    const r = state.run,
-      place = FreeLife.places(r)[index];
-    if (!place || r.status !== 'active') return;
-    visiting = index;
-    const left = FreeLife.remaining(r);
-    const head = `<div class="visit-head modal-head"><div><span class="eyebrow">${esc(TOWNS[r.region].name)}</span><h2 id="dialog-title">${esc(place.name)}</h2><p class="visit-blurb">${esc(place.blurb)}</p></div>${xbtn}</div>
-    ${place.open ? '<canvas id="place-scene" class="place-scene" width="240" height="112" aria-hidden="true"></canvas>' : ''}`;
-    const note = feedback
-      ? `<p class="visit-feedback" role="status">${icon('check')}<span>${esc(feedback.text)} ${chips(feedback.fx, feedback.money, r)}</span></p>`
-      : '';
-    let body;
-    if (!place.open) {
-      body = `<div class="visit-body">${note}<p class="locked-note">${icon('lock')}<span>You are ${r.age === 0 ? 'a newborn' : r.age}. ${esc(place.lock)}</span></p><button class="ghost leave" data-close data-focus>Back to town</button></div>`;
-    } else {
-      const local = FreeLife.opportunities(r, index);
-      const activities = FreeLife.activities(r, index)
-        .map((a) => {
-          const price = a.cost
-            ? esc(FreeLife.money(r, a.cost))
-            : a.earn
-              ? 'Earns ' + esc(FreeLife.money(r, a.earn))
-              : 'Free';
-          return `<button class="activity-row" data-activity="${esc(a.id)}" ${left && !a.locked ? '' : 'disabled'}><span><b>${esc(a.label)}</b><small>${esc(a.detail)}</small>${gainLine(a, r)}${a.locked ? `<small class="why">${esc(a.locked)}</small>` : ''}</span><span class="cost">${price}<br>1 time</span></button>`;
-        })
-        .join('');
-      const jobs = FreeLife.jobs(r, index)
-        .map((j) => {
-          const pay = j.own
-            ? 'Income depends on Craft, Social and Intelligence. Set-up costs ' + FreeLife.money(r, j.capital) + '.'
-            : j.partOnly
-              ? FreeLife.money(r, j.partPay) + ' a year part-time'
-              : FreeLife.money(r, j.pay) + ' a year full-time';
-          const next =
-            j.next && !j.locked
-              ? `<small>Next step: ${esc(j.next.title)}${j.next.gaps.length ? '. ' + esc(j.next.gaps[0]) : ''}</small>`
-              : '';
-          const buttons = j.current
-            ? '<em class="held">Your job</em>'
-            : j.locked
-              ? ''
-              : j.own
-                ? `<button class="btn small" data-job="${esc(j.id)}" data-part="0">Open</button>`
-                : (j.partOnly ? '' : `<button class="btn small" data-job="${esc(j.id)}" data-part="0" ${j.tight ? 'disabled' : ''}>Full-time</button>`) +
-                  `<button class="ghost small" data-job="${esc(j.id)}" data-part="1">Part-time</button>`;
-          const why = j.locked || (j.tight && !j.current ? 'Full-time needs two free time slots this year.' : '');
-          return `<div class="offer-row${j.locked ? ' locked' : ''}"><span><b>${esc(j.title)}</b><small>${esc(pay)}</small>${next}${why ? `<small class="why">${esc(why)}</small>` : ''}</span><span class="row-actions">${buttons}</span></div>`;
-        })
-        .join('');
-      const courses = FreeLife.study(r, index)
-        .map((c) => {
-          const meta = `${c.years} ${c.years === 1 ? 'year' : 'years'} · ${c.costLine} · ${c.load} time ${c.load === 1 ? 'slot' : 'slots'} a year`;
-          const button = c.current
-            ? '<em class="held">Enrolled</em>'
-            : c.locked
-              ? ''
-              : `<button class="btn small" data-enrol="${esc(c.id)}">Enrol</button>`;
-          return `<div class="offer-row${c.locked ? ' locked' : ''}"><span><b>${esc(c.name)}</b><small>${esc(c.blurb)}</small><small>${esc(meta)}</small>${c.locked ? `<small class="why">${esc(c.locked)}</small>` : ''}</span><span class="row-actions">${button}</span></div>`;
-        })
-        .join('');
-      const actions = FreeLife.actions(r, index)
-        .map(
-          (a) =>
-            `<button class="activity-row action-row" data-action="${esc(a.id)}" ${a.locked ? 'disabled' : ''}><span><b>${esc(a.label)}</b><small>${esc(a.detail)}</small>${a.locked ? `<small class="why">${esc(a.locked)}</small>` : ''}</span><span class="cost">${a.cost ? esc(FreeLife.money(r, a.cost)) : 'Free'}${a.slots ? '<br>1 time' : ''}</span></button>`
-        )
-        .join('');
-      body = `<div class="visit-body">${note}<div class="visit-subhead"><h3>Spend time here</h3>${timeMeter(r)}</div>
-      ${left ? '' : '<p>Your time is spoken for this year. You can keep exploring, or advance the year in town.</p>'}<div class="activity-list">${activities}</div>
-      ${jobs ? `<h3>Work here</h3><div class="offer-list">${jobs}</div>` : ''}
-      ${courses ? `<h3>Study here</h3><div class="offer-list">${courses}</div>` : ''}
-      ${actions ? `<h3>Life decisions</h3><div class="activity-list">${actions}</div>` : ''}
-      ${local.length ? `<h3>Optional opportunities</h3>${local.map((o) => `<button class="notice" data-read-offer="${esc(o.id)}"><span><b>${esc(o.title)}</b><small>Read the opportunity</small></span><span aria-hidden="true">›</span></button>`).join('')}` : ''}
-      <button class="ghost leave" data-close>Back to town</button></div>`;
-    }
-    modal(head + body);
-    DIALOG.classList.add('visit-dialog');
-    if (place.open)
-      WorldArt.drawRoom(document.getElementById('place-scene'), r.region, index);
-  }
-  function opportunity(id, inside = false) {
-    const r = state.run;
-    const o = FreeLife.opportunities(r, inside ? visiting : undefined).find(
-      (x) => x.id === id
-    );
-    if (!o || (inside && visiting !== o.place)) return;
-    const name = placeName(r, o.place);
-    const actions = inside
-      ? `<button class="btn" data-take="${esc(id)}" ${FreeLife.remaining(r) ? '' : 'disabled'}>${esc(o.actionLabel)} · 1 time</button><button class="ghost" data-later="${esc(id)}">Pass this year</button><button class="ghost" data-back-visit>Back to ${esc(name)}</button>`
-      : `<button class="btn" data-walk-place="${o.place}">Walk to ${esc(name)}</button><button class="ghost" data-close>Back to town</button>`;
-    modalText(
-      o.title,
-      `<span class="eyebrow">Optional opportunity · ${esc(name)}</span><p>${esc(o.detail)}</p><div class="case-note"><h3>From the real account</h3><p>${esc(o.evidence)}</p>${sources([[o.sourceName, o.sourceUrl]])}</div>`,
-      `<div class="actions">${actions}</div>`
-    );
-  }
-  // Apply one choice made inside a place, then redraw the place with the result.
-  function act(done, fallback) {
-    if (!DIALOG.open || visiting === null) return;
-    const r = state.run,
-      place = visiting,
-      before = r.entries.length;
-    r.life.last = null;
-    if (!done(r, place)) return;
-    const last = FreeLife.lastChange(r) || {};
-    const entry = r.entries.length > before ? r.entries.at(-1) : null;
-    const feedback = {
-      text: fallback || (entry ? (entry.kind === 'milestone' ? entry.title + '. ' : '') + entry.outcome : 'Done.'),
-      fx: last.fx || {},
-      money: last.money || 0,
-    };
-    save();
-    render();
-    showVisit(place, feedback);
-    say(feedback.text);
-  }
-  function spend(action, id) {
-    if (action === 'activity') return act((r, place) => FreeLife.doActivity(r, place, id));
-    if (
-      visiting === null ||
-      !FreeLife.opportunities(state.run, visiting).some((o) => o.id === id)
-    )
-      return;
-    if (action === 'take') return act((r) => FreeLife.take(r, id));
-    act((r) => FreeLife.dismiss(r, id), 'You passed on this opportunity for the year.');
-  }
-  function chooseField(id) {
-    const r = state.run,
-      item = FreeLife.study(r, visiting).find((c) => c.id === id);
-    if (!item || item.locked) return;
-    if (!item.fields) return act((run) => FreeLife.enrol(run, id));
-    const hints = {
-      tech: 'Workshops and engineering offices hire from this field.',
-      care: 'Clinics hire nurses from this field.',
-      business: 'Offices, shops and kitchens hire from this field.',
-      teach: 'Schools hire teachers from this field.',
-    };
-    modalText(
-      'Choose a field',
-      `<p>${esc(item.name)} asks you to choose what to train in. Jobs later ask for the field as well as the certificate.</p><div class="choices">${item.fields
-        .map(
-          (field, i) =>
-            `<button class="choice" ${i ? '' : 'data-focus'} data-enrol-field="${esc(id)}:${esc(field)}"><span class="choice-text"><b>${esc(LifeCourse.fields[field].name)}</b><small>${esc(hints[field])}</small></span></button>`
-        )
-        .join('')}</div>`,
-      `<div class="actions"><button class="ghost" data-back-visit>Back</button></div>`
-    );
-  }
-
-  function showReport() {
-    const r = state.run,
-      report = FreeLife.report(r);
-    if (!report || r.status !== 'active') return showDecision();
-    const waiting = FreeLife.pending(r);
-    const lines = report.notes
-      .map(
-        (n) => `<li>${icon(noteIcons[n.k] || 'sun')}<span>${esc(n.t)}</span></li>`
-      )
-      .join('');
-    const change = chips(report.deltas, report.money, r);
-    modal(
-      `<div class="modalpad report"><div class="modal-head"><div><span class="eyebrow">${report.born ? 'A life begins' : 'The year behind you'}</span><h2 id="dialog-title">${report.born ? esc(r.name) : 'Age ' + r.age}</h2></div>${xbtn}</div>
-      ${lines ? `<ul class="report-list">${lines}</ul>` : '<p>A quiet year.</p>'}
-      ${change ? `<div class="report-change"><span class="eyebrow">Over the year</span>${change}</div>` : ''}
-      <div class="actions"><button class="btn" data-report-ok data-focus>${waiting ? 'Continue' : report.born ? 'Begin' : 'Start the year'}</button></div></div>`
-    );
-  }
-  function showDecision() {
-    const r = state.run,
-      d = FreeLife.pending(r);
-    if (!d) {
-      if (DIALOG.open) close();
-      return;
-    }
-    const label =
-      d.kind === 'event' ? 'This year' : d.kind === 'field' ? 'Your field' : 'A crossroads';
-    let focused = false;
-    const options = d.options
-      .map((o) => {
-        const focus = !o.locked && !focused ? ((focused = true), 'data-focus') : '';
-        const check = o.check
-          ? `<small class="check ${o.check.pass ? 'ok' : 'risk'}">${o.check.pass ? 'You have what it takes' : 'A stretch for you'}: ${esc(o.check.name)} ${o.check.have}, takes ${o.check.min}.</small>`
-          : '';
-        return `<button class="choice" ${focus} data-choose="${esc(o.id)}" ${o.locked ? 'disabled' : ''}><span class="choice-text"><b>${esc(o.label)}</b>${o.detail ? `<small>${esc(o.detail)}</small>` : ''}${check}${o.locked ? `<small class="why">${esc(o.locked)}</small>` : ''}</span></button>`;
-      })
-      .join('');
-    modal(
-      `<div class="modalpad decision"><div class="modal-head"><div><span class="eyebrow">${label} · Age ${r.age}</span><h2 id="dialog-title">${esc(d.title)}</h2></div>${xbtn}</div>
-      <p>${esc(d.body)}</p>${d.result ? `<p class="result">${icon('star')}<span>${esc(d.result)}</span></p>` : ''}
-      <div class="choices">${options}</div></div>`
-    );
-  }
-  function choose(id) {
-    const r = state.run;
-    if (!FreeLife.decide(r, id)) return;
-    const last = FreeLife.lastChange(r) || {};
-    save();
-    render();
-    const next = FreeLife.pending(r);
-    if (next?.kind === 'field' && !last.text) return showDecision();
-    say(last.text || 'Decided.');
-    modal(
-      `<div class="modalpad report"><div class="modal-head"><div><span class="eyebrow">What happened</span><h2 id="dialog-title">Age ${r.age}</h2></div>${xbtn}</div>
-      <p class="outcome">${esc(last.text || 'Decided.')}</p>${chips(last.fx, last.money, r)}
-      <div class="actions"><button class="btn" data-report-ok data-focus>${next ? 'Continue' : 'Back to town'}</button></div></div>`
-    );
-  }
-  function nextYear() {
-    if (DIALOG.open) return;
-    const r = state.run;
-    if (FreeLife.pending(r)) return showDecision();
-    if (!FreeLife.advance(r)) return;
-    save();
-    render();
-    if (r.status === 'complete') {
-      document.querySelector('[data-restart]')?.focus({ preventScroll: true });
-      say(`Life complete at age ${deathDisplay(r)}.`);
-    } else {
-      say(`Age ${r.age}. ${FreeLife.remaining(r)} time slots are free.`);
-      // Ordinary years stay on the page. Notable ones stop for a moment.
-      if (FreeLife.report(r)?.major) showReport();
-      else {
-        FreeLife.clearReport(r);
-        save();
-        if (FreeLife.pending(r)) showDecision();
-        else
-          document.querySelector('[data-advance]')?.focus({ preventScroll: true });
-      }
-    }
-  }
   function startNew() {
     const old = state.run;
     state.archive = [
@@ -1279,66 +624,53 @@ const App = (() => {
     ].slice(0, 30);
     state.run = LifeEngine.createRun(LifeEngine.drawSeed(), old.number + 1);
     FreeLife.ensure(state.run);
+    globalThis.Townsfolk?.ensure?.(state.run);
     guideRegion = null;
     journalNumber = null;
     save();
     if (DIALOG.open) close();
-    go('town');
+    if (location.hash !== '#town' && location.hash !== '') location.hash = 'town';
     render();
     window.scrollTo(0, 0);
     say('A new life begins in ' + TOWNS[state.run.region].name);
-    showReport();
   }
 
+  // The pad and buttons repeat while held, like a handheld's.
+  function padDown(event) {
+    const b = event.target.closest('[data-pad],[data-button]');
+    if (!b || !game || !event.isPrimary || event.button > 0) return;
+    event.preventDefault();
+    b.setPointerCapture?.(event.pointerId);
+    b.classList.add('down');
+    if (b.dataset.pad) game.dirDown(b.dataset.pad);
+    else game.press(b.dataset.button);
+  }
+  function padUp(event) {
+    const b = event.target.closest('[data-pad],[data-button]');
+    if (!b) return;
+    b.classList.remove('down');
+    if (b.dataset.pad && game) game.dirUp(b.dataset.pad);
+    else if (b.dataset.button && game) game.release?.(b.dataset.button);
+  }
+  document.addEventListener('pointerdown', padDown);
+  document.addEventListener('pointerup', padUp);
+  document.addEventListener('pointercancel', padUp);
+  document.addEventListener('lostpointercapture', padUp);
   document.addEventListener('click', (e) => {
+    if (e.target.id === 'game' && game) return game.click(e);
     const b = e.target.closest('button');
     if (!b) return;
     if (b.matches('[data-close]')) return close();
-    if (b.hasAttribute('data-walk-place'))
-      return walkTo(Number(b.dataset.walkPlace));
-    if (b.hasAttribute('data-dir') && e.detail === 0)
-      return walker?.manual(b.dataset.dir);
-    if (b.hasAttribute('data-interact')) return walker?.inspect();
-    if (b.hasAttribute('data-walk-npc')) {
-      if (DIALOG.open) close();
-      return walker?.goNpc(Number(b.dataset.walkNpc));
+    if (b.hasAttribute('data-pad') || b.hasAttribute('data-button')) {
+      // Keyboard activation of an on-screen button (Enter or Space on it).
+      if (e.detail === 0 && game) {
+        if (b.dataset.pad) {
+          game.dirDown(b.dataset.pad);
+          setTimeout(() => game?.dirUp(b.dataset.pad), 120);
+        } else game.press(b.dataset.button);
+      }
+      return;
     }
-    if (b.hasAttribute('data-advance')) return nextYear();
-    if (b.hasAttribute('data-decide')) return showDecision();
-    if (b.hasAttribute('data-choose')) return choose(b.dataset.choose);
-    if (b.hasAttribute('data-report-ok')) {
-      FreeLife.clearReport(state.run);
-      save();
-      return showDecision();
-    }
-    if (b.hasAttribute('data-activity'))
-      return spend('activity', b.dataset.activity);
-    if (b.hasAttribute('data-job'))
-      return act((r, place) =>
-        FreeLife.takeJob(r, place, b.dataset.job, b.dataset.part === '1')
-      );
-    if (b.hasAttribute('data-enrol')) return chooseField(b.dataset.enrol);
-    if (b.hasAttribute('data-enrol-field')) {
-      const [id, field] = b.dataset.enrolField.split(':');
-      return act((r) => FreeLife.enrol(r, id, field));
-    }
-    if (b.hasAttribute('data-action')) {
-      const id = b.dataset.action;
-      const told = {
-        'try-child': 'You are hoping for a child.',
-        'full-time': 'You moved to full-time hours.',
-        'part-time': 'You cut back to part-time hours.',
-      }[id];
-      return act((r, place) => FreeLife.doAction(r, place, id), told);
-    }
-    if (b.hasAttribute('data-preview-offer'))
-      return opportunity(b.dataset.previewOffer);
-    if (b.hasAttribute('data-read-offer'))
-      return opportunity(b.dataset.readOffer, true);
-    if (b.hasAttribute('data-take')) return spend('take', b.dataset.take);
-    if (b.hasAttribute('data-later')) return spend('later', b.dataset.later);
-    if (b.hasAttribute('data-back-visit')) return showVisit(visiting);
-    if (b.matches('[data-map]')) return showMap();
     if (b.hasAttribute('data-guide')) {
       guideRegion = b.dataset.guide;
       render();
@@ -1370,11 +702,14 @@ const App = (() => {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || view !== 'town')
-      return;
-    if (DIALOG.open) return;
-    walker?.key(e);
+    if (view !== 'town' || DIALOG.open || !game) return;
+    const onButton = e.target.closest?.('a,button,summary,input,select,textarea');
+    if (onButton && !e.target.closest('.console') && ['Enter', ' '].includes(e.key)) return;
+    if (onButton && e.target.closest('.console') && ['Enter', ' '].includes(e.key) && e.target.id !== 'game') return;
+    game.keydown(e);
   });
+  document.addEventListener('keyup', (e) => game?.keyup(e));
+  window.addEventListener('blur', () => game?.blurred());
   DIALOG.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
@@ -1406,14 +741,9 @@ const App = (() => {
   });
   state = load();
   FreeLife.ensure(state.run);
+  globalThis.Townsfolk?.ensure?.(state.run);
   save();
   render();
-  const waitingReport = FreeLife.report(state.run);
-  if (
-    view === 'town' &&
-    state.run.status === 'active' &&
-    waitingReport?.major &&
-    !waitingReport.seen
-  )
-    showReport();
+  // A handle for tests in the browser console.
+  globalThis.SmallHours = { game: () => game, run: () => state.run };
 })();
